@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathsLab | Fedi Chebel - IPEIN</title>
+    <!-- Bibliothèques Math.js, Chart.js et Plugin de Zoom/Pan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <!-- Polices artistiques -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #0a0a0c;
+            --bg-dark-blue: #0f172a;
+            --bg-card: #161b26;
+            --accent-blue: #1d4ed8;
+            --accent-hover: #2563eb;
+            --accent-gold: #eab308;
+            --text-white: #f8fafc;
+            --text-gray: #94a3b8;
+            --border-color: #273244;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-black) 0%, var(--bg-dark-blue) 100%);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(10, 10, 12, 0.92);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .signature {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.4rem;
+            color: var(--text-white);
+            letter-spacing: 1px;
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 12px;
+        }
+
+        .signature span {
+            font-family: 'Cinzel Decorative', serif;
+            font-style: normal;
+            font-size: 0.85rem;
+            color: #60a5fa;
+            display: block;
+            letter-spacing: 2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-gray);
+            border: 1px solid transparent;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-white); background-color: rgba(255, 255, 255, 0.05); }
+        .tab-btn.active { background-color: var(--accent-blue); color: var(--text-white); }
+
+        .lang-btn {
+            background-color: var(--bg-card);
+            color: #60a5fa;
+            border: 1px solid var(--accent-blue);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .lang-btn:hover { background-color: var(--accent-blue); color: white; }
+
+        main { max-width: 1080px; width: 100%; margin: 30px auto; padding: 0 20px; flex: 1; }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 25px;
+        }
+
+        h1, h2, h3 { color: var(--text-white); margin-bottom: 12px; }
+        p { color: var(--text-gray); line-height: 1.65; margin-bottom: 12px; }
+
+        /* ---- HERO ACCUEIL AVEC MONTRE ROMAINE & PORTRAIT MATHÉMATICIEN ---- */
+        .hero {
+            text-align: center;
+            padding: 36px 20px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 20px;
+        }
+
+        .watch-portrait-stage {
+            position: relative;
+            width: 290px;
+            height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px auto 10px;
+        }
+
+        .watch-glow {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(234, 179, 8, 0.12) 55%, transparent 72%);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        .watch-bezel-rotating {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            animation: rotateWatch 48s linear infinite;
+            pointer-events: none;
+        }
+
+        .watch-bezel-counter {
+            position: absolute;
+            inset: 26px;
+            width: calc(100% - 52px);
+            height: calc(100% - 52px);
+            animation: rotateWatchReverse 70s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateWatch {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes rotateWatchReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .mathematician-circle {
+            position: relative;
+            width: 186px;
+            height: 186px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #60a5fa;
+            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.95), 0 0 28px rgba(59, 130, 246, 0.45);
+            background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090d16 80%);
+            z-index: 2;
+        }
+
+        .mathematician-circle svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .portrait-caption {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.92rem;
+            color: #93c5fd;
+            letter-spacing: 0.5px;
+            margin-top: -10px;
+            margin-bottom: 4px;
+        }
+
+        .hero h1 { font-size: 2.15rem; margin-bottom: 10px; }
+
+        .hero-cta-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .feature-item {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 8px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .feature-item:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+        .feature-item h3 { color: #60a5fa; font-size: 1.02rem; }
+
+        .controls { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .controls-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px; }
+        .controls-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 15px; }
+        .controls-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+
+        .input-group { display: flex; flex-direction: column; }
+        label { font-size: 0.82rem; font-weight: 600; color: var(--text-gray); margin-bottom: 5px; }
+
+        input[type="text"], input[type="number"], select {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent-blue); }
+
+        .math-keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--bg-black);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .key-btn {
+            background: #1e293b;
+            color: var(--text-white);
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+        .key-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+
+        button.action-btn {
+            flex: 1;
+            min-width: 170px;
+            padding: 12px;
+            background-color: var(--accent-blue);
+            color: var(--text-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+        button.action-btn:hover { background-color: var(--accent-hover); }
+
+        button.secondary-btn {
+            padding: 12px 18px;
+            background-color: #334155;
+            color: var(--text-white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        button.secondary-btn:hover { background-color: #475569; }
+
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .preset-btn {
+            background: rgba(30, 41, 59, 0.9);
+            color: #93c5fd;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+
+        /* ---- MATRICE SYSTÈME N x N ---- */
+        .matrix-wrapper {
+            overflow-x: auto;
+            padding: 14px;
+            background: var(--bg-black);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .matrix-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            min-width: max-content;
+        }
+        .matrix-row:last-child { margin-bottom: 0; }
+
+        .matrix-cell {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .matrix-cell input {
+            width: 72px;
+            padding: 7px 8px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .matrix-var {
+            color: #60a5fa;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .matrix-eq {
+            color: #eab308;
+            font-weight: 700;
+            padding: 0 6px;
+            font-size: 1rem;
+        }
+
+        .eq-banner {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            color: #e2e8f0;
+            letter-spacing: 0.4px;
+        }
+        .eq-banner span { color: #60a5fa; font-style: italic; }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(29, 78, 216, 0.15);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            color: var(--text-white);
+            line-height: 1.65;
+        }
+        .result-box.error { background-color: rgba(220, 38, 38, 0.15); border-left-color: #ef4444; color: #fca5a5; }
+        .result-box.warn { background-color: rgba(234, 179, 8, 0.15); border-left-color: #eab308; color: #fde68a; }
+
+        .chart-container {
+            margin-top: 20px;
+            position: relative;
+            height: 440px;
+            width: 100%;
+            background-color: #0b0f19;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .notepad {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 20px;
+            font-size: 0.88rem;
+        }
+        .notepad h3 { color: #60a5fa; font-size: 1rem; margin-bottom: 8px; }
+        .notepad ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; color: var(--text-gray); }
+
+        .pdf-list { display: grid; gap: 12px; margin-top: 15px; }
+        .pdf-item {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pdf-item h3 { color: #60a5fa; font-size: 1.05rem; margin-bottom: 4px; }
+        .pdf-item p { margin: 0; font-size: 0.88rem; color: var(--text-gray); }
+        .pdf-actions { display: flex; gap: 8px; }
+        .pdf-btn-open {
+            text-decoration: none;
+            background: var(--accent-blue);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .pdf-btn-open:hover { background: var(--accent-hover); }
+        .pdf-btn-dl {
+            text-decoration: none;
+            background: #334155;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .pdf-btn-dl:hover { background: #475569; }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(10, 10, 12, 0.8);
+        }
+
+        code { background-color: #0a0a0c; color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+
+        @media (max-width: 720px) {
+            .controls, .controls-3, .controls-4, .controls-2 { grid-template-columns: 1fr; }
+            header { justify-content: center; text-align: center; }
+            .signature { border-left: none; padding-left: 0; }
+            .watch-portrait-stage { width: 250px; height: 250px; }
+            .mathematician-circle { width: 160px; height: 160px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="signature">
+        Fedi Chebel
+        <span>IPEIN</span>
+    </div>
+    <div class="nav-right">
+        <nav>
+            <button class="tab-btn active" onclick="openTab('accueil', this)" data-i18n="nav_home">Accueil</button>
+            <button class="tab-btn" onclick="openTab('grapheur', this)" data-i18n="nav_grapher">Grapheur & Intégrales</button>
+            <button class="tab-btn" onclick="openTab('complexe', this)" data-i18n="nav_complex">Complexe</button>
+            <button class="tab-btn" onclick="openTab('systemes', this)" data-i18n="nav_sys_ode">Systèmes & EDO</button>
+            <button class="tab-btn" onclick="openTab('outils', this)" data-i18n="nav_tools">Outils Maths</button>
+            <button class="tab-btn" onclick="openTab('exercices', this)" data-i18n="nav_exercises">Bac Info</button>
+        </nav>
+        <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
+    </div>
+</header>
+
+<main>
+    <!-- ONGLET 1 : ACCUEIL -->
+    <section id="accueil" class="tab-content active">
+        <div class="card hero">
+            <div class="hero-top">
+                <!-- Portrait arrondi d'un mathématicien fictif dessiné avec π, e, φ, ∞... entouré d'une montre romaine tournante -->
+                <div class="watch-portrait-stage" aria-label="Portrait symbolique d'un mathématicien entouré d'un cadran romain">
+                    <div class="watch-glow"></div>
+
+                    <!-- Cadran de montre romain (I à XII) qui tourne autour de la photo -->
+                    <svg class="watch-bezel-rotating" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#facc15"/>
+                                <stop offset="50%" stop-color="#60a5fa"/>
+                                <stop offset="100%" stop-color="#eab308"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Anneaux extérieurs de montre -->
+                        <circle cx="150" cy="150" r="144" fill="none" stroke="url(#goldRing)" stroke-width="2" stroke-opacity="0.8"/>
+                        <circle cx="150" cy="150" r="138" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 4"/>
+                        <circle cx="150" cy="150" r="108" fill="none" stroke="rgba(96,165,250,0.45)" stroke-width="1.2"/>
+
+                        <!-- 12 chiffres romains positionnés sur le cadran -->
+                        <g font-family="'Cinzel Decorative', 'Playfair Display', serif" font-size="14" font-weight="700" fill="#e2e8f0" text-anchor="middle" dominant-baseline="central">
+                            <text x="150" y="25" fill="#facc15">XII</text>
+                            <text x="212.5" y="41.7" transform="rotate(30 212.5 41.7)">I</text>
+                            <text x="258.3" y="87.5" transform="rotate(60 258.3 87.5)">II</text>
+                            <text x="275" y="150" transform="rotate(90 275 150)" fill="#facc15">III</text>
+                            <text x="258.3" y="212.5" transform="rotate(120 258.3 212.5)">IV</text>
+                            <text x="212.5" y="258.3" transform="rotate(150 212.5 258.3)">V</text>
+                            <text x="150" y="275" transform="rotate(180 150 275)" fill="#facc15">VI</text>
+                            <text x="87.5" y="258.3" transform="rotate(210 87.5 258.3)">VII</text>
+                            <text x="41.7" y="212.5" transform="rotate(240 41.7 212.5)">VIII</text>
+                            <text x="25" y="150" transform="rotate(270 25 150)" fill="#facc15">IX</text>
+                            <text x="41.7" y="87.5" transform="rotate(300 41.7 87.5)">X</text>
+                            <text x="87.5" y="41.7" transform="rotate(330 87.5 41.7)">XI</text>
+                        </g>
+
+                        <!-- Petits repères intermédiaires (demi-heures) -->
+                        <g stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(15 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(45 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(75 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(105 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(135 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(165 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(195 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(225 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(255 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(285 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(315 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(345 150 150)"/>
+                        </g>
+                    </svg>
+
+                    <!-- Anneau intérieur contre-rotatif (constantes mathématiques) -->
+                    <svg class="watch-bezel-counter" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(234,179,8,0.35)" stroke-width="1" stroke-dasharray="2 6"/>
+                        <circle cx="120" cy="8" r="3" fill="#facc15"/>
+                        <circle cx="120" cy="232" r="3" fill="#60a5fa"/>
+                        <circle cx="8" cy="120" r="2.5" fill="#38bdf8"/>
+                        <circle cx="232" cy="120" r="2.5" fill="#facc15"/>
+                    </svg>
+
+                    <!-- Photo arrondie : Mathématicien fictif dessiné avec π, e, φ, ∞, ∑, ∫ -->
+                    <div class="mathematician-circle">
+                        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="bgPortrait" cx="50%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#1e3a5f"/>
+                                    <stop offset="65%" stop-color="#0f172a"/>
+                                    <stop offset="100%" stop-color="#05070c"/>
+                                </radialGradient>
+                                <linearGradient id="coatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1e293b"/>
+                                    <stop offset="100%" stop-color="#0b1120"/>
+                                </linearGradient>
+                                <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fde047"/>
+                                    <stop offset="100%" stop-color="#60a5fa"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Fond céleste mathématique -->
+                            <rect width="200" height="200" fill="url(#bgPortrait)"/>
+
+                            <!-- Grille géométrique discrète en arrière-plan -->
+                            <g stroke="rgba(96,165,250,0.12)" stroke-width="0.7" fill="none">
+                                <circle cx="100" cy="90" r="68"/>
+                                <circle cx="100" cy="90" r="46" stroke-dasharray="3 3"/>
+                                <line x1="15" y1="90" x2="185" y2="90"/>
+                                <line x1="100" y1="15" x2="100" y2="185"/>
+                            </g>
+
+                            <!-- Constantes flottantes autour du mathématicien -->
+                            <g font-family="'Playfair Display', serif" font-style="italic" opacity="0.55">
+                                <text x="20" y="54" fill="#60a5fa" font-size="16">π</text>
+                                <text x="166" y="56" fill="#facc15" font-size="16">e</text>
+                                <text x="16" y="114" fill="#93c5fd" font-size="13">∫</text>
+                                <text x="172" y="116" fill="#93c5fd" font-size="13">∑</text>
+                                <text x="32" y="34" fill="#cbd5e1" font-size="10">3.14159</text>
+                                <text x="134" y="34" fill="#cbd5e1" font-size="10">2.71828</text>
+                                <text x="22" y="148" fill="#fde047" font-size="11">φ</text>
+                                <text x="166" y="148" fill="#60a5fa" font-size="12">∞</text>
+                            </g>
+
+                            <!-- Épaules / Manteau du mathématicien -->
+                            <path d="M 32 200 C 36 154, 62 142, 100 142 C 138 142, 164 154, 168 200 Z" fill="url(#coatGrad)" stroke="#3b82f6" stroke-width="1.2"/>
+                            <!-- Col / Cravate géométrique -->
+                            <polygon points="100,144 88,162 100,174 112,162" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+                            <text x="100" y="164" text-anchor="middle" fill="#facc15" font-family="'Playfair Display', serif" font-size="11" font-weight="700">π</text>
+
+                            <!-- Équation brodée sur le manteau -->
+                            <text x="100" y="190" text-anchor="middle" fill="#93c5fd" font-family="'Inter', sans-serif" font-size="9.5" letter-spacing="1">e^(iπ) + 1 = 0</text>
+
+                            <!-- Cou -->
+                            <rect x="89" y="122" width="22" height="24" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="0.9"/>
+
+                            <!-- Chevelure stylisée composée d'ondes et de symboles -->
+                            <path d="M 60 88 C 56 54, 76 38, 100 38 C 124 38, 144 54, 140 88 C 145 72, 142 52, 126 42 C 110 32, 90 32, 74 42 C 58 52, 55 72, 60 88 Z" fill="#0f172a" stroke="#60a5fa" stroke-width="1.2"/>
+                            <!-- Cheveux tracés avec π, e, ∞ -->
+                            <g font-family="'Playfair Display', serif" font-style="italic" fill="#60a5fa" text-anchor="middle" opacity="0.9">
+                                <text x="100" y="51" font-size="13" fill="#facc15">∞  π  e</text>
+                                <text x="74" y="61" font-size="11">∑  √</text>
+                                <text x="126" y="61" font-size="11">∫  φ</text>
+                            </g>
+
+                            <!-- Visage (contour néon académique) -->
+                            <path d="M 68 74 C 68 56, 132 56, 132 74 C 132 106, 118 130, 100 130 C 82 130, 68 106, 68 74 Z" fill="#111827" stroke="url(#goldText)" stroke-width="1.5"/>
+
+                            <!-- Lunettes rondes formant le symbole ∞ -->
+                            <g stroke="#facc15" stroke-width="1.7" fill="rgba(59,130,246,0.16)">
+                                <circle cx="85" cy="88" r="11"/>
+                                <circle cx="115" cy="88" r="11"/>
+                                <path d="M 96 88 Q 100 84 104 88" fill="none"/>
+                            </g>
+                            <!-- Yeux / Reflets π et e dans les lunettes -->
+                            <text x="85" y="92" text-anchor="middle" fill="#e2e8f0" font-family="'Playfair Display', serif" font-size="11">π</text>
+                            <text x="115" y="92" text-anchor="middle" fill="#e2e8f0" font-family="'Playfair Display', serif" font-size="11">e</text>
+
+                            <!-- Nez (symbole d'intégrale discret) -->
+                            <path d="M 100 92 C 102 98, 97 103, 100 106" fill="none" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round"/>
+
+                            <!-- Moustache / Barbe dessinée en courbes & symboles -->
+                            <path d="M 85 113 Q 100 107 115 113" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+                            <text x="100" y="124" text-anchor="middle" fill="#60a5fa" font-family="'Inter', sans-serif" font-size="7.5" letter-spacing="1.2">3.14 • 2.71</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="portrait-caption" data-i18n="portrait_cap">« Le temps passe, les constantes demeurent — π, e, φ, ∞ »</div>
+            </div>
+
+            <h1 data-i18n="home_title">MathsLab — Plateforme d'Analyse Mathématique</h1>
+            <p data-i18n="home_desc">
+                Bienvenue sur cet espace numérique dédié à l'étude des fonctions, aux nombres complexes, aux systèmes linéaires et aux équations différentielles. 
+                Conçu dans un esprit académique et épuré, cet outil accompagne les étudiants dans la visualisation graphique, 
+                la vérification des calculs et la maîtrise des concepts fondamentaux.
+            </p>
+            <div class="hero-cta-row">
+                <button class="action-btn" style="max-width: 230px;" onclick="openTab('grapheur', document.querySelectorAll('.tab-btn')[1])" data-i18n="home_cta">
+                    Accéder au Grapheur
+                </button>
+                <button class="secondary-btn" onclick="openTab('systemes', document.querySelectorAll('.tab-btn')[3])" data-i18n="home_cta2">
+                    Systèmes & Éq. Diff.
+                </button>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h3 data-i18n="feat1_t">Tracé Interactif & Intégration</h3>
+                    <p data-i18n="feat1_d">Zoom, déplacement libre, choix du repère, calcul d'intégrales (Simpson) et détection d'axes de symétrie.</p>
+                </div>
+                <div class="feature-item">
+                    <h3 data-i18n="feat2_t">Plan Complexe Avancé</h3>
+                    <p data-i18n="feat2_d">Similitudes directes et indirectes, traçage de cercles/droites/arcs et résolution d'équations complexes.</p>
+                </div>
+                <div class="feature-item">
+                    <h3 data-i18n="feat4_t">Systèmes n×n & EDO Ordre 2</h3>
+                    <p data-i18n="feat4_d">Résolvez des systèmes de n équations à n inconnues et des EDO d'ordre 2 même avec coefficients fonctions de x.</p>
+                </div>
+                <div class="feature-item">
+                    <h3 data-i18n="feat3_t">Dérivation, Racines & Bac Info</h3>
+                    <p data-i18n="feat3_d">Dérivée symbolique f'(x), tangentes, racines numériques et accès direct aux séries PDF Bac Info.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ONGLET 2 : GRAPHEUR & INTÉGRALES -->
+    <section id="grapheur" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="graph_title">Grapheur & Calculateur d'Intégrales</h2>
+
+            <div class="controls">
+                <div class="input-group">
+                    <label for="func" data-i18n="lbl_func">Fonction f(x) :</label>
+                    <input type="text" id="func" value="sin(x) + 1.5" placeholder="ex: x^2, sin(x), exp(x)">
+                </div>
+                <div class="input-group">
+                    <label for="minA" data-i18n="lbl_a">Borne inférieure (a) :</label>
+                    <input type="number" id="minA" value="0" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="maxB" data-i18n="lbl_b">Borne supérieure (b) :</label>
+                    <input type="number" id="maxB" value="3.14159" step="any">
+                </div>
+            </div>
+
+            <div class="math-keyboard">
+                <button class="key-btn" onclick="insertToken('x')">x</button>
+                <button class="key-btn" onclick="insertToken('^2')">x²</button>
+                <button class="key-btn" onclick="insertToken('^')">^</button>
+                <button class="key-btn" onclick="insertToken('sqrt(')">√()</button>
+                <button class="key-btn" onclick="insertToken('abs(')">|x|</button>
+                <button class="key-btn" onclick="insertToken('sin(')">sin()</button>
+                <button class="key-btn" onclick="insertToken('cos(')">cos()</button>
+                <button class="key-btn" onclick="insertToken('tan(')">tan()</button>
+                <button class="key-btn" onclick="insertToken('exp(')">exp()</button>
+                <button class="key-btn" onclick="insertToken('log(')">ln()</button>
+                <button class="key-btn" onclick="insertToken('pi')">π</button>
+                <button class="key-btn" onclick="insertToken('e')">e</button>
+                <button class="key-btn" onclick="insertToken('(')">(</button>
+                <button class="key-btn" onclick="insertToken(')')">)</button>
+                <button class="key-btn" onclick="insertToken('+')">+</button>
+                <button class="key-btn" onclick="insertToken('-')">-</button>
+                <button class="key-btn" onclick="insertToken('*')">*</button>
+                <button class="key-btn" onclick="insertToken('/')">/</button>
+            </div>
+
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="viewXMin">Repère X min :</label>
+                    <input type="number" id="viewXMin" value="-6" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewXMax">Repère X max :</label>
+                    <input type="number" id="viewXMax" value="6" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewYMin">Repère Y min :</label>
+                    <input type="number" id="viewYMin" value="-4" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewYMax">Repère Y max :</label>
+                    <input type="number" id="viewYMax" value="4" step="any">
+                </div>
+            </div>
+
+            <label class="checkbox-group">
+                <input type="checkbox" id="showDerivative" checked>
+                <span data-i18n="lbl_show_deriv">Afficher également la courbe de la dérivée f'(x)</span>
+            </label>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="calculerEtTracer()" data-i18n="btn_plot">Tracer le graphe & Calculer l'intégrale</button>
+                <button class="secondary-btn" onclick="resetZoomChart()" data-i18n="btn_reset_zoom">Réinitialiser le zoom</button>
+            </div>
+
+            <div id="result" class="result-box" data-i18n="msg_click">
+                Cliquez sur le bouton pour lancer le calcul.
+            </div>
+
+            <div class="chart-container">
+                <canvas id="myChart"></canvas>
+            </div>
+            <p style="font-size: 0.82rem; margin-top: 8px;" data-i18n="hint_pan">
+                Astuce : Utilisez la molette de la souris pour zoomer et maintenez le clic gauche pour déplacer le graphe.
+            </p>
+
+            <div class="notepad">
+                <h3 data-i18n="note_title">Bloc-notes : Guide des notations</h3>
+                <ul>
+                    <li><code>*</code> : Multiplication obligatoire (ex: <code>2*x</code>)</li>
+                    <li><code>^</code> : Puissance (ex: <code>x^3</code> ou <code>(x+1)^2</code>)</li>
+                    <li><code>sqrt(x)</code> : Racine carrée de x</li>
+                    <li><code>abs(x)</code> : Valeur absolue |x|</li>
+                    <li><code>log(x)</code> : Logarithme népérien ln(x)</li>
+                    <li><code>exp(x)</code> : Exponentielle e^x</li>
+                    <li><code>sin(x)</code>, <code>cos(x)</code> : Angles en radians</li>
+                    <li><code>pi</code>, <code>e</code> : Constantes π et e</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ONGLET 3 : COMPLEXE -->
+    <section id="complexe" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="cplx_title">Plan Complexe : Points & Similitudes (Directes / Indirectes)</h2>
+            <p data-i18n="cplx_desc">
+                Placez des points complexes z = x + iy et appliquez une similitude directe (<code>z' = a·z + b</code>) ou indirecte (<code>z' = a·z̄ + b</code>).
+            </p>
+
+            <div class="controls">
+                <div class="input-group">
+                    <label for="cplxRe">Partie réelle Re(z) :</label>
+                    <input type="number" id="cplxRe" value="2" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="cplxIm">Partie imaginaire Im(z) :</label>
+                    <input type="number" id="cplxIm" value="1" step="any">
+                </div>
+                <div class="input-group" style="justify-content: flex-end;">
+                    <button class="action-btn" onclick="ajouterPointComplexe()" data-i18n="btn_add_pt">Ajouter le point M(z)</button>
+                </div>
+            </div>
+
+            <div class="controls-3" style="margin-top: 10px;">
+                <div class="input-group">
+                    <label for="simType" data-i18n="lbl_sim_type">Type de similitude :</label>
+                    <select id="simType">
+                        <option value="direct">Directe : z' = a·z + b</option>
+                        <option value="indirect">Indirecte : z' = a·z̄ + b</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="simA" data-i18n="lbl_sim_a">Paramètre a (ex: 2, i, 1+i) :</label>
+                    <input type="text" id="simA" value="i">
+                </div>
+                <div class="input-group">
+                    <label for="simB" data-i18n="lbl_sim_b">Paramètre b (ex: 1-2i, 0) :</label>
+                    <input type="text" id="simB" value="1 + i">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="appliquerSimilitude()" data-i18n="btn_apply_sim">Appliquer la similitude</button>
+                <button class="secondary-btn" onclick="resetZoomComplex()">Réinitialiser le zoom</button>
+                <button class="secondary-btn" onclick="viderPlanComplexe()" data-i18n="btn_clear_pts">Tout effacer</button>
+            </div>
+
+            <div id="cplxResult" class="result-box" style="display: none;"></div>
+
+            <div class="chart-container">
+                <canvas id="complexChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="geom_title">Traçage : Cercles, Arcs & Droites</h2>
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="shapeType">Figure :</label>
+                    <select id="shapeType" onchange="toggleShapeInputs()">
+                        <option value="circle">Cercle |z - z₀| = R</option>
+                        <option value="arc">Arc de cercle</option>
+                        <option value="line">Droite / Segment</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label id="lblP1" for="shapeP1">Centre z₀ :</label>
+                    <input type="text" id="shapeP1" value="0">
+                </div>
+                <div class="input-group">
+                    <label id="lblP2" for="shapeP2">Rayon R :</label>
+                    <input type="text" id="shapeP2" value="3">
+                </div>
+                <div class="input-group" id="arcAnglesGroup" style="display: none;">
+                    <label for="arcAngles">Angles (déb, fin °) :</label>
+                    <input type="text" id="arcAngles" value="0, 120">
+                </div>
+            </div>
+            <button class="action-btn" onclick="ajouterFigureComplexe()" data-i18n="btn_add_shape">Tracer la figure</button>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="eq_title">Résolution d'Équations Complexes (1er & 2nd degré)</h2>
+            <p style="font-size: 0.9rem;">Résout <code>a·z² + b·z + c = 0</code> (mettez <code>a = 0</code> pour le 1er degré <code>b·z + c = 0</code>). Les coefficients peuvent être complexes (ex: <code>1+2i</code>).</p>
+            <div class="controls-3">
+                <div class="input-group">
+                    <label for="eqA">Coefficient a :</label>
+                    <input type="text" id="eqA" value="1">
+                </div>
+                <div class="input-group">
+                    <label for="eqB">Coefficient b :</label>
+                    <input type="text" id="eqB" value="-2">
+                </div>
+                <div class="input-group">
+                    <label for="eqC">Coefficient c :</label>
+                    <input type="text" id="eqC" value="5">
+                </div>
+            </div>
+            <button class="action-btn" onclick="resoudreEquationComplexe()" data-i18n="btn_solve_eq">Résoudre & Placer les racines</button>
+            <div id="eqResult" class="result-box" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- ONGLET 4 : SYSTÈMES LINÉAIRES (n×n) & ÉQUATIONS DIFFÉRENTIELLES (ORDRE 2) -->
+    <section id="systemes" class="tab-content">
+        <!-- PARTIE 1 : SYSTÈME DE n ÉQUATIONS À n INCONNUES -->
+        <div class="card">
+            <h2 data-i18n="sys_title">Résolution d'un Système Linéaire (n équations, n inconnues)</h2>
+            <p data-i18n="sys_desc">
+                Choisissez la dimension <code>n</code> (de 2 à 8) puis saisissez les coefficients du système <code>A · X = B</code>. L'outil calcule le déterminant et applique le pivot de Gauss-Jordan.
+            </p>
+
+            <div class="controls-3" style="align-items: end;">
+                <div class="input-group">
+                    <label for="sysSize" data-i18n="lbl_sys_n">Nombre d'équations et d'inconnues (n) :</label>
+                    <input type="number" id="sysSize" value="3" min="2" max="8" onchange="genererMatriceSysteme()">
+                </div>
+                <div class="input-group">
+                    <button class="secondary-btn" onclick="genererMatriceSysteme()" data-i18n="btn_gen_mat">Générer la grille n×n</button>
+                </div>
+                <div class="input-group">
+                    <button class="secondary-btn" onclick="remplirExempleSysteme()" data-i18n="btn_sys_ex">Charger un exemple</button>
+                </div>
+            </div>
+
+            <div id="matrixContainer" class="matrix-wrapper"></div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="resoudreSystemeN()" data-i18n="btn_solve_sys">Résoudre le système A·X = B</button>
+                <button class="secondary-btn" onclick="viderMatriceSysteme()" data-i18n="btn_clear_mat">Réinitialiser à 0</button>
+            </div>
+
+            <div id="sysResult" class="result-box" style="display: none;"></div>
+        </div>
+
+        <!-- PARTIE 2 : ÉQUATION DIFFÉRENTIELLE D'ORDRE 2 AVEC COEFFICIENTS FONCTIONS -->
+        <div class="card">
+            <h2 data-i18n="ode_title">Équation Différentielle d'Ordre 2 (à coefficients fonctions de x)</h2>
+            <p data-i18n="ode_desc">
+                Résout numériquement (méthode <b>Runge-Kutta d'ordre 4 — RK4</b>) toute équation différentielle linéaire d'ordre 2, même lorsque les coefficients <code>a(x)</code>, <code>b(x)</code>, <code>c(x)</code> et le second membre <code>g(x)</code> sont des fonctions externes de <code>x</code>.
+            </p>
+
+            <div class="eq-banner">
+                <span>a(x)</span> · y'' + <span>b(x)</span> · y' + <span>c(x)</span> · y = <span>g(x)</span>
+            </div>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetEDO('var')">Coeff. variable : (1+x²)y'' + 2x·y' + cos(x)·y = sin(x)</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('damped')">Oscillateur amorti : y'' + 0.4·y' + 4·y = cos(2*x)</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('airy')">Équation d'Airy : y'' - x·y = 0</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('bessel')">Type Bessel : x²·y'' + x·y' + (x²-1)·y = 0</button>
+            </div>
+
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="odeA">Coefficient a(x) (de y'') :</label>
+                    <input type="text" id="odeA" value="1 + 0.2*x^2" placeholder="ex: 1, x^2+1, exp(x)">
+                </div>
+                <div class="input-group">
+                    <label for="odeB">Coefficient b(x) (de y') :</label>
+                    <input type="text" id="odeB" value="0.4*x" placeholder="ex: 0.4*x, sin(x)">
+                </div>
+                <div class="input-group">
+                    <label for="odeC">Coefficient c(x) (de y) :</label>
+                    <input type="text" id="odeC" value="1 + 0.5*cos(x)" placeholder="ex: 1, x, cos(x)">
+                </div>
+                <div class="input-group">
+                    <label for="odeG">Second membre g(x) :</label>
+                    <input type="text" id="odeG" value="sin(2*x)" placeholder="ex: 0, sin(x), exp(-x)">
+                </div>
+            </div>
+
+            <div class="controls-3">
+                <div class="input-group">
+                    <label for="odeX0">Point initial x₀ :</label>
+                    <input type="number" id="odeX0" value="0" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="odeY0">Condition y(x₀) :</label>
+                    <input type="number" id="odeY0" value="1" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="odeDy0">Condition y'(x₀) :</label>
+                    <input type="number" id="odeDy0" value="0" step="any">
+                </div>
+            </div>
+
+            <div class="controls-2">
+                <div class="input-group">
+                    <label for="odeXMin">Intervalle X min :</label>
+                    <input type="number" id="odeXMin" value="-2" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="odeXMax">Intervalle X max :</label>
+                    <input type="number" id="odeXMax" value="10" step="any">
+                </div>
+            </div>
+
+            <label class="checkbox-group">
+                <input type="checkbox" id="odeShowDy" checked>
+                <span data-i18n="lbl_ode_dy">Afficher également la dérivée y'(x) sur le graphique</span>
+            </label>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="resoudreEDO2()" data-i18n="btn_solve_ode">Résoudre & Tracer y(x)</button>
+                <button class="secondary-btn" onclick="resetZoomODE()" data-i18n="btn_reset_zoom">Réinitialiser le zoom</button>
+            </div>
+
+            <div id="odeResult" class="result-box" style="display: none;"></div>
+
+            <div class="chart-container">
+                <canvas id="odeChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ONGLET 5 : OUTILS MATHS -->
+    <section id="outils" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="tools_deriv_t">Dérivation Symbolique & Évaluation</h2>
+            <p style="font-size: 0.9rem;" data-i18n="tools_deriv_d">Calculez automatiquement la dérivée formelle d'une fonction et évaluez sa valeur ainsi que celle de sa dérivée en un point x0.</p>
+            
+            <div class="controls-2">
+                <div class="input-group">
+                    <label for="toolFunc">Fonction f(x) :</label>
+                    <input type="text" id="toolFunc" value="x^3 - 3*x + 2">
+                </div>
+                <div class="input-group">
+                    <label for="evalX">Point x₀ :</label>
+                    <input type="number" id="evalX" value="1" step="any">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="calculerOutils()" data-i18n="btn_analyze">Analyser la fonction</button>
+            <div id="toolResult" class="result-box" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="tools_root_t">Recherche de Racines (Zéros de f(x) = 0)</h2>
+            <div class="controls">
+                <div class="input-group">
+                    <label for="rootFunc">Fonction f(x) :</label>
+                    <input type="text" id="rootFunc" value="x^2 - 4">
+                </div>
+                <div class="input-group">
+                    <label for="rootA">Début intervalle :</label>
+                    <input type="number" id="rootA" value="-5" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="rootB">Fin intervalle :</label>
+                    <input type="number" id="rootB" value="5" step="any">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="chercherRacines()" data-i18n="btn_roots">Rechercher les racines</button>
+            <div id="rootResult" class="result-box" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- ONGLET 6 : BAC INFO (TRIMESTRE 01) -->
+    <section id="exercices" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="bac_title">Bac Info — Essentiels du Trimestre 01</h2>
+            <p data-i18n="bac_desc">Retrouvez l'ensemble des séries d'exercices et problèmes de synthèse de mathématiques (Fedi Chebel — IPEIN).</p>
+            <div id="pdfList" class="pdf-list"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    © 2026 Fedi Chebel — IPEIN.
+</footer>
+
+<script>
+    // Traductions FR / EN
+    const translations = {
+        fr: {
+            nav_home: "Accueil", nav_grapher: "Grapheur & Intégrales", nav_complex: "Complexe", nav_sys_ode: "Systèmes & EDO", nav_tools: "Outils Maths", nav_exercises: "Bac Info",
+            portrait_cap: "« Le temps passe, les constantes demeurent — π, e, φ, ∞ »",
+            home_title: "MathsLab — Plateforme d'Analyse Mathématique",
+            home_desc: "Bienvenue sur cet espace numérique dédié à l'étude des fonctions, aux nombres complexes, aux systèmes linéaires et aux équations différentielles. Conçu dans un esprit académique et épuré, cet outil accompagne les étudiants dans la visualisation graphique, la vérification des calculs et la maîtrise des concepts fondamentaux.",
+            home_cta: "Accéder au Grapheur", home_cta2: "Systèmes & Éq. Diff.",
+            feat1_t: "Tracé Interactif & Intégration", feat1_d: "Zoom, déplacement libre, choix du repère, calcul d'intégrales (Simpson) et détection d'axes de symétrie.",
+            feat2_t: "Plan Complexe Avancé", feat2_d: "Similitudes directes et indirectes, traçage de cercles/droites/arcs et résolution d'équations complexes.",
+            feat4_t: "Systèmes n×n & EDO Ordre 2", feat4_d: "Résolvez des systèmes de n équations à n inconnues et des EDO d'ordre 2 même avec coefficients fonctions de x.",
+            feat3_t: "Dérivation, Racines & Bac Info", feat3_d: "Dérivée symbolique f'(x), tangentes, racines numériques et accès direct aux séries PDF Bac Info.",
+            graph_title: "Grapheur & Calculateur d'Intégrales",
+            lbl_func: "Fonction f(x) :", lbl_a: "Borne inférieure (a) :", lbl_b: "Borne supérieure (b) :",
+            lbl_show_deriv: "Afficher également la courbe de la dérivée f'(x)",
+            btn_plot: "Tracer le graphe & Calculer l'intégrale", btn_reset_zoom: "Réinitialiser le zoom",
+            msg_click: "Cliquez sur le bouton pour lancer le calcul.",
+            hint_pan: "Astuce : Utilisez la molette de la souris pour zoomer et maintenez le clic gauche pour déplacer le graphe.",
+            note_title: "Bloc-notes : Guide des notations",
+            cplx_title: "Plan Complexe : Points & Similitudes (Directes / Indirectes)",
+            cplx_desc: "Placez des points complexes z = x + iy et appliquez une similitude directe (z' = a·z + b) ou indirecte (z' = a·z̄ + b).",
+            btn_add_pt: "Ajouter le point M(z)", lbl_sim_type: "Type de similitude :",
+            lbl_sim_a: "Paramètre a (ex: 2, i, 1+i) :", lbl_sim_b: "Paramètre b (ex: 1-2i, 0) :",
+            btn_apply_sim: "Appliquer la similitude", btn_clear_pts: "Tout effacer",
+            geom_title: "Traçage : Cercles, Arcs & Droites", btn_add_shape: "Tracer la figure",
+            eq_title: "Résolution d'Équations Complexes (1er & 2nd degré)", btn_solve_eq: "Résoudre & Placer les racines",
+            sys_title: "Résolution d'un Système Linéaire (n équations, n inconnues)",
+            sys_desc: "Choisissez la dimension n (de 2 à 8) puis saisissez les coefficients du système A · X = B. L'outil calcule le déterminant et applique le pivot de Gauss-Jordan.",
+            lbl_sys_n: "Nombre d'équations et d'inconnues (n) :", btn_gen_mat: "Générer la grille n×n", btn_sys_ex: "Charger un exemple",
+            btn_solve_sys: "Résoudre le système A·X = B", btn_clear_mat: "Réinitialiser à 0",
+            ode_title: "Équation Différentielle d'Ordre 2 (à coefficients fonctions de x)",
+            ode_desc: "Résout numériquement (méthode Runge-Kutta d'ordre 4 — RK4) toute équation différentielle linéaire d'ordre 2, même lorsque a(x), b(x), c(x) et g(x) sont des fonctions externes de x.",
+            lbl_ode_dy: "Afficher également la dérivée y'(x) sur le graphique", btn_solve_ode: "Résoudre & Tracer y(x)",
+            tools_deriv_t: "Dérivation Symbolique & Évaluation", tools_deriv_d: "Calculez automatiquement la dérivée formelle d'une fonction et évaluez sa valeur ainsi que celle de sa dérivée en un point x0.",
+            btn_analyze: "Analyser la fonction", tools_root_t: "Recherche de Racines (Zéros de f(x) = 0)", btn_roots: "Rechercher les racines",
+            bac_title: "Bac Info — Essentiels du Trimestre 01",
+            bac_desc: "Retrouvez l'ensemble des séries d'exercices et problèmes de synthèse de mathématiques (Fedi Chebel — IPEIN)."
+        },
+        en: {
+            nav_home: "Home", nav_grapher: "Grapher & Integrals", nav_complex: "Complex", nav_sys_ode: "Systems & ODEs", nav_tools: "Math Tools", nav_exercises: "Bac Info",
+            portrait_cap: "“Time passes, mathematical constants endure — π, e, φ, ∞”",
+            home_title: "MathsLab — Mathematical Analysis Platform",
+            home_desc: "Welcome to this digital workspace dedicated to function analysis, complex numbers, linear systems, and differential equations. Designed with an academic focus, this tool helps students visualize graphs, verify calculations, and master core concepts.",
+            home_cta: "Open Grapher", home_cta2: "Systems & ODEs",
+            feat1_t: "Interactive Plotting & Integration", feat1_d: "Pan, zoom, custom coordinate bounds, numerical integration (Simpson), and symmetry axis detection.",
+            feat2_t: "Advanced Complex Plane", feat2_d: "Direct and indirect similarities, circle/line/arc plotting, and complex equation solver.",
+            feat4_t: "n×n Systems & 2nd-Order ODEs", feat4_d: "Solve systems of n linear equations in n unknowns and 2nd-order ODEs even with variable function coefficients.",
+            feat3_t: "Derivatives, Roots & Bac Info", feat3_d: "Symbolic derivatives f'(x), tangent lines, root finding, and direct access to Bac Info PDF series.",
+            graph_title: "Function Grapher & Integral Calculator",
+            lbl_func: "Function f(x):", lbl_a: "Lower bound (a):", lbl_b: "Upper bound (b):",
+            lbl_show_deriv: "Also plot the derivative f'(x)",
+            btn_plot: "Plot Graph & Compute Integral", btn_reset_zoom: "Reset Zoom",
+            msg_click: "Click the button to run the calculation.",
+            hint_pan: "Tip: Use the mouse wheel to zoom and drag with the left click to pan around the graph.",
+            note_title: "Notepad: Syntax Guide",
+            cplx_title: "Complex Plane: Points & Similarities (Direct / Indirect)",
+            cplx_desc: "Plot complex points z = x + iy and apply a direct (z' = a·z + b) or indirect (z' = a·z̄ + b) similarity.",
+            btn_add_pt: "Add Point M(z)", lbl_sim_type: "Similarity type:",
+            lbl_sim_a: "Parameter a (e.g. 2, i, 1+i):", lbl_sim_b: "Parameter b (e.g. 1-2i, 0):",
+            btn_apply_sim: "Apply similarity", btn_clear_pts: "Clear All",
+            geom_title: "Plot: Circles, Arcs & Lines", btn_add_shape: "Plot Shape",
+            eq_title: "Complex Equation Solver (1st & 2nd degree)", btn_solve_eq: "Solve & Plot Roots",
+            sys_title: "Linear System Solver (n equations, n unknowns)",
+            sys_desc: "Choose dimension n (from 2 to 8) and enter coefficients for A · X = B. Computes the determinant and applies Gauss-Jordan elimination.",
+            lbl_sys_n: "Number of equations & unknowns (n):", btn_gen_mat: "Generate n×n Grid", btn_sys_ex: "Load Example",
+            btn_solve_sys: "Solve System A·X = B", btn_clear_mat: "Reset to 0",
+            ode_title: "2nd-Order Differential Equation (Variable Function Coefficients)",
+            ode_desc: "Numerically solves (Runge-Kutta 4th order — RK4) any 2nd-order linear ODE, even when a(x), b(x), c(x), and g(x) are external functions of x.",
+            lbl_ode_dy: "Also plot the derivative y'(x) on the graph", btn_solve_ode: "Solve & Plot y(x)",
+            tools_deriv_t: "Symbolic Derivative & Evaluation", tools_deriv_d: "Automatically compute the symbolic derivative and evaluate both f and f' at a point x0.",
+            btn_analyze: "Analyze Function", tools_root_t: "Root Finder (Zeros of f(x) = 0)", btn_roots: "Find Roots",
+            bac_title: "Bac Info — Term 01 Essentials",
+            bac_desc: "Browse all mathematics exercise series and synthesis problems (Fedi Chebel — IPEIN)."
+        }
+    };
+
+    let currentLang = 'fr';
+    function toggleLanguage() {
+        currentLang = currentLang === 'fr' ? 'en' : 'fr';
+        document.getElementById('langToggle').textContent = currentLang === 'fr' ? 'EN' : 'FR';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[currentLang][key]) {
+                el.textContent = translations[currentLang][key];
+            }
+        });
+        afficherPDFs();
+    }
+
+    function openTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        const targetTab = document.getElementById(tabId);
+        if (targetTab) targetTab.classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
+        if (tabId === 'complexe') tracerPlanComplexe();
+        if (tabId === 'systemes' && !odeChart) resoudreEDO2();
+    }
+
+    function insertToken(token) {
+        const input = document.getElementById('func');
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const text = input.value;
+        input.value = text.substring(0, start) + token + text.substring(end);
+        input.focus();
+        input.selectionStart = input.selectionEnd = start + token.length;
+    }
+
+    let myChart = null;
+    function resetZoomChart() { if (myChart) myChart.resetZoom(); }
+
+    function simpsonIntegral(f, a, b, n = 1000) {
+        if (n % 2 !== 0) n++;
+        const h = (b - a) / n;
+        let sum = f(a) + f(b);
+        for (let i = 1; i < n; i++) {
+            const x = a + i * h;
+            const y = f(x);
+            if (!isFinite(y)) return NaN;
+            sum += (i % 2 === 0 ? 2 : 4) * y;
+        }
+        return (h / 3) * sum;
+    }
+
+    function detecterSymetrie(f, xMin, xMax) {
+        const tol = 1e-3;
+        const samples = [0.23, 0.57, 1.13, 1.89, 2.41];
+        let isEven = true, isOdd = true;
+        for (let x of samples) {
+            const y1 = f(x), y2 = f(-x);
+            if (!isFinite(y1) || !isFinite(y2)) { isEven = false; isOdd = false; break; }
+            if (Math.abs(y1 - y2) > tol) isEven = false;
+            if (Math.abs(y1 + y2) > tol) isOdd = false;
+        }
+        if (isEven) return "Fonction <b>paire</b> — Axe de symétrie : <code>x = 0</code>.";
+        if (isOdd) return "Fonction <b>impaire</b> — Centre de symétrie : <code>(0, 0)</code>.";
+        for (let k = xMin; k <= xMax; k += 0.25) {
+            const kc = Math.round(k * 100) / 100;
+            let ok = true;
+            for (let d of [0.3, 0.7, 1.2, 1.9]) {
+                const y1 = f(kc + d), y2 = f(kc - d);
+                if (!isFinite(y1) || !isFinite(y2) || Math.abs(y1 - y2) > tol) { ok = false; break; }
+            }
+            if (ok) return `Axe de symétrie vertical détecté : <code>x = ${kc}</code>.`;
+        }
+        return "Aucun axe de symétrie simple détecté sur cet intervalle.";
+    }
+
+    function calculerEtTracer() {
+        const exprInput = document.getElementById('func').value;
+        const a = parseFloat(document.getElementById('minA').value);
+        const b = parseFloat(document.getElementById('maxB').value);
+        const viewXMin = parseFloat(document.getElementById('viewXMin').value);
+        const viewXMax = parseFloat(document.getElementById('viewXMax').value);
+        const viewYMin = parseFloat(document.getElementById('viewYMin').value);
+        const viewYMax = parseFloat(document.getElementById('viewYMax').value);
+        const showDeriv = document.getElementById('showDerivative').checked;
+        const resultDiv = document.getElementById('result');
+
+        if (isNaN(a) || isNaN(b) || isNaN(viewXMin) || isNaN(viewXMax) || viewXMin >= viewXMax) {
+            resultDiv.className = "result-box error";
+            resultDiv.innerHTML = "Veuillez entrer des bornes et un repère valides (X min < X max).";
+            return;
+        }
+
+        let compiledFunc, compiledDeriv, derivStr = "";
+        try {
+            const node = math.parse(exprInput);
+            compiledFunc = node.compile();
+            compiledFunc.evaluate({ x: (a + b) / 2 });
+            const derivNode = math.derivative(exprInput, 'x');
+            derivStr = derivNode.toString();
+            compiledDeriv = derivNode.compile();
+        } catch (err) {
+            resultDiv.className = "result-box error";
+            resultDiv.innerHTML = "Erreur dans la syntaxe de la fonction : " + err.message;
+            return;
+        }
+
+        const f = (x) => compiledFunc.evaluate({ x: x });
+        const df = (x) => compiledDeriv.evaluate({ x: x });
+
+        const integralVal = simpsonIntegral(f, a, b, 1000);
+        const symMsg = detecterSymetrie(f, viewXMin, viewXMax);
+
+        resultDiv.className = "result-box";
+        resultDiv.innerHTML =
+            (isNaN(integralVal)
+                ? `L'intégrale diverge ou n'est pas définie sur [${a}, ${b}].`
+                : `∫ de <b>${a}</b> à <b>${b}</b> de <i>(${exprInput})</i> dx ≈ <b style="color:#60a5fa;">${integralVal.toFixed(6)}</b>`)
+            + `<br><small style="color:#94a3b8;">Dérivée : f'(x) = ${derivStr}</small>`
+            + `<br><small style="color:#cbd5e1;">Symétrie : ${symMsg}</small>`;
+
+        const steps = 400, dx = (viewXMax - viewXMin) / steps;
+        const curveData = [], areaData = [], derivData = [];
+        const minX = Math.min(a, b), maxX = Math.max(a, b);
+
+        for (let i = 0; i <= steps; i++) {
+            const x = viewXMin + i * dx;
+            let y = null, dy = null;
+            try { const v = f(x); if (typeof v === 'number' && isFinite(v)) y = v; } catch (e) {}
+            try { const dv = df(x); if (typeof dv === 'number' && isFinite(dv)) dy = dv; } catch (e) {}
+            if (y !== null) curveData.push({ x: x, y: y });
+            if (dy !== null) derivData.push({ x: x, y: dy });
+            if (x >= minX && x <= maxX && y !== null) areaData.push({ x: x, y: y });
+        }
+
+        const datasets = [
+            { label: `f(x) = ${exprInput}`, data: curveData, borderColor: '#f8fafc', borderWidth: 2.5, pointRadius: 0, fill: false, showLine: true },
+            { label: `Aire [${a}, ${b}]`, data: areaData, borderColor: 'rgba(59,130,246,0.8)', backgroundColor: 'rgba(29,78,216,0.35)', borderWidth: 1, pointRadius: 0, fill: 'origin', showLine: true }
+        ];
+        if (showDeriv) {
+            datasets.push({ label: `f'(x) = ${derivStr}`, data: derivData, borderColor: '#60a5fa', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0, fill: false, showLine: true });
+        }
+
+        const ctx = document.getElementById('myChart').getContext('2d');
+        if (myChart) myChart.destroy();
+        myChart = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets: datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', min: viewXMin, max: viewXMax, title: { display: true, text: 'x', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', min: viewYMin, max: viewYMax, title: { display: true, text: 'y', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // ---- PLAN COMPLEXE, SIMILITUDES, FIGURES & ÉQUATIONS ----
+    let complexPoints = [{ x: 2, y: 1 }, { x: 1, y: 3 }, { x: 3, y: 2 }];
+    let transformedPoints = [];
+    let equationRoots = [];
+    let complexShapes = [];
+    let complexChart = null;
+
+    function resetZoomComplex() { if (complexChart) complexChart.resetZoom(); }
+
+    function ajouterPointComplexe() {
+        const re = parseFloat(document.getElementById('cplxRe').value);
+        const im = parseFloat(document.getElementById('cplxIm').value);
+        if (!isNaN(re) && !isNaN(im)) {
+            complexPoints.push({ x: re, y: im });
+            tracerPlanComplexe();
+        }
+    }
+
+    function viderPlanComplexe() {
+        complexPoints = [];
+        transformedPoints = [];
+        equationRoots = [];
+        complexShapes = [];
+        document.getElementById('cplxResult').style.display = 'none';
+        document.getElementById('eqResult').style.display = 'none';
+        tracerPlanComplexe();
+    }
+
+    function appliquerSimilitude() {
+        const resDiv = document.getElementById('cplxResult');
+        resDiv.style.display = 'block';
+        try {
+            const type = document.getElementById('simType').value;
+            const a = math.complex(document.getElementById('simA').value);
+            const b = math.complex(document.getElementById('simB').value);
+
+            transformedPoints = complexPoints.map(p => {
+                const z = type === 'indirect' ? math.complex(p.x, -p.y) : math.complex(p.x, p.y);
+                const zp = math.add(math.multiply(a, z), b);
+                return { x: zp.re, y: zp.im };
+            });
+
+            const modA = Math.hypot(a.re, a.im);
+            const argA = Math.atan2(a.im, a.re) * (180 / Math.PI);
+            let nature = type === 'indirect' ? "Similitude indirecte" : "Similitude directe";
+            if (type === 'direct') {
+                if (Math.abs(a.re - 1) < 1e-6 && Math.abs(a.im) < 1e-6) nature = "Translation";
+                else if (Math.abs(a.im) < 1e-6) nature = "Homothétie";
+                else if (Math.abs(modA - 1) < 1e-6) nature = "Rotation";
+            } else {
+                if (Math.abs(modA - 1) < 1e-6) nature = "Symétrie axiale / glissée";
+            }
+
+            resDiv.className = "result-box";
+            resDiv.innerHTML = `Transformation : <b>${nature}</b> (${type === 'indirect' ? "z' = a·z̄ + b" : "z' = a·z + b"})<br>`
+                + `Rapport |a| = <b>${modA.toFixed(3)}</b> — Angle arg(a) = <b>${argA.toFixed(1)}°</b>`;
+
+            tracerPlanComplexe();
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans les nombres complexes : " + err.message;
+        }
+    }
+
+    function toggleShapeInputs() {
+        const type = document.getElementById('shapeType').value;
+        const lblP1 = document.getElementById('lblP1');
+        const lblP2 = document.getElementById('lblP2');
+        const arcGroup = document.getElementById('arcAnglesGroup');
+        if (type === 'line') {
+            lblP1.textContent = "Point z₁ :";
+            lblP2.textContent = "Point z₂ :";
+            document.getElementById('shapeP1').value = "-2 - i";
+            document.getElementById('shapeP2').value = "3 + 2i";
+            arcGroup.style.display = 'none';
+        } else if (type === 'arc') {
+            lblP1.textContent = "Centre z₀ :";
+            lblP2.textContent = "Rayon R :";
+            document.getElementById('shapeP1').value = "0";
+            document.getElementById('shapeP2').value = "3";
+            arcGroup.style.display = 'flex';
+        } else {
+            lblP1.textContent = "Centre z₀ :";
+            lblP2.textContent = "Rayon R :";
+            document.getElementById('shapeP1').value = "0";
+            document.getElementById('shapeP2').value = "3";
+            arcGroup.style.display = 'none';
+        }
+    }
+
+    function ajouterFigureComplexe() {
+        const type = document.getElementById('shapeType').value;
+        const p1Val = document.getElementById('shapeP1').value;
+        const p2Val = document.getElementById('shapeP2').value;
+        try {
+            if (type === 'circle' || type === 'arc') {
+                const center = math.complex(p1Val);
+                const r = parseFloat(p2Val);
+                if (isNaN(r) || r <= 0) return;
+
+                let startDeg = 0, endDeg = 360;
+                if (type === 'arc') {
+                    const parts = document.getElementById('arcAngles').value.split(',');
+                    startDeg = parseFloat(parts[0]) || 0;
+                    endDeg = parseFloat(parts[1]) || 90;
+                }
+                const pts = [];
+                const steps = 120;
+                for (let i = 0; i <= steps; i++) {
+                    const deg = startDeg + (endDeg - startDeg) * (i / steps);
+                    const rad = deg * Math.PI / 180;
+                    pts.push({ x: center.re + r * Math.cos(rad), y: center.im + r * Math.sin(rad) });
+                }
+                complexShapes.push({
+                    label: type === 'circle' ? `Cercle (${p1Val}, R=${r})` : `Arc (${startDeg}°→${endDeg}°)`,
+                    data: pts,
+                    color: type === 'circle' ? '#38bdf8' : '#a78bfa'
+                });
+            } else if (type === 'line') {
+                const z1 = math.complex(p1Val);
+                const z2 = math.complex(p2Val);
+                complexShapes.push({
+                    label: `Segment [${p1Val}, ${p2Val}]`,
+                    data: [{ x: z1.re, y: z1.im }, { x: z2.re, y: z2.im }],
+                    color: '#34d399'
+                });
+            }
+            tracerPlanComplexe();
+        } catch (err) {
+            alert("Erreur de syntaxe dans la figure : " + err.message);
+        }
+    }
+
+    function fmtC(c) {
+        const re = Math.abs(c.re) < 1e-9 ? 0 : c.re;
+        const im = Math.abs(c.im) < 1e-9 ? 0 : c.im;
+        if (im === 0) return re.toFixed(4);
+        const sign = im > 0 ? " + " : " - ";
+        return `${re.toFixed(4)}${sign}${Math.abs(im).toFixed(4)}i`;
+    }
+
+    function resoudreEquationComplexe() {
+        const resDiv = document.getElementById('eqResult');
+        resDiv.style.display = 'block';
+        try {
+            const a = math.complex(document.getElementById('eqA').value);
+            const b = math.complex(document.getElementById('eqB').value);
+            const c = math.complex(document.getElementById('eqC').value);
+
+            equationRoots = [];
+            let html = "";
+
+            if (math.abs(a) < 1e-9) {
+                if (math.abs(b) < 1e-9) {
+                    html = "Équation dégénérée (a = 0 et b = 0).";
+                } else {
+                    const z = math.divide(math.unaryMinus(c), b);
+                    equationRoots.push({ x: z.re, y: z.im });
+                    html = `<b>Équation du 1er degré :</b><br>Solution unique : <code>z = ${fmtC(z)}</code>`;
+                }
+            } else {
+                const delta = math.subtract(math.multiply(b, b), math.multiply(4, math.multiply(a, c)));
+                const sqrtDelta = math.sqrt(delta);
+                const z1 = math.divide(math.subtract(math.unaryMinus(b), sqrtDelta), math.multiply(2, a));
+                const z2 = math.divide(math.add(math.unaryMinus(b), sqrtDelta), math.multiply(2, a));
+
+                equationRoots.push({ x: z1.re, y: z1.im }, { x: z2.re, y: z2.im });
+                html = `<b>Discriminant Δ :</b> <code>${fmtC(delta)}</code><br>`
+                     + `<b>√Δ :</b> <code>±(${fmtC(sqrtDelta)})</code><br>`
+                     + `<b>Racine z₁ :</b> <code>${fmtC(z1)}</code><br>`
+                     + `<b>Racine z₂ :</b> <code>${fmtC(z2)}</code>`;
+            }
+
+            resDiv.className = "result-box";
+            resDiv.innerHTML = html;
+            tracerPlanComplexe();
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans les coefficients : " + err.message;
+        }
+    }
+
+    function tracerPlanComplexe() {
+        const ctx = document.getElementById('complexChart').getContext('2d');
+        if (complexChart) complexChart.destroy();
+
+        const datasets = [
+            { label: 'Points initiaux M(z)', data: complexPoints, backgroundColor: '#f8fafc', borderColor: '#f8fafc', pointRadius: 6 }
+        ];
+        if (transformedPoints.length > 0) {
+            datasets.push({ label: "Images M'(z')", data: transformedPoints, backgroundColor: '#60a5fa', borderColor: '#60a5fa', pointRadius: 6 });
+        }
+        if (equationRoots.length > 0) {
+            datasets.push({ label: "Racines d'équation", data: equationRoots, backgroundColor: '#f59e0b', borderColor: '#f59e0b', pointRadius: 7, pointStyle: 'triangle' });
+        }
+        complexShapes.forEach(s => {
+            datasets.push({ label: s.label, data: s.data, borderColor: s.color, borderWidth: 2, pointRadius: 0, fill: false, showLine: true });
+        });
+
+        complexChart = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets: datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', min: -6, max: 6, title: { display: true, text: 'Re(z)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', min: -6, max: 6, title: { display: true, text: 'Im(z)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // ---- SYSTÈME LINÉAIRE n × n (GAUSS-JORDAN + DÉTERMINANT) ----
+    function genererMatriceSysteme(preset = null) {
+        let n = parseInt(document.getElementById('sysSize').value, 10);
+        if (isNaN(n) || n < 2) n = 2;
+        if (n > 8) n = 8;
+        document.getElementById('sysSize').value = n;
+
+        const container = document.getElementById('matrixContainer');
+        let html = '';
+        for (let i = 0; i < n; i++) {
+            html += `<div class="matrix-row">`;
+            for (let j = 0; j < n; j++) {
+                let val = (i === j) ? 1 : 0;
+                if (preset && preset.A && preset.A[i] && preset.A[i][j] !== undefined) val = preset.A[i][j];
+                const plus = j < n - 1 ? `<span style="color:#94a3b8;">+</span>` : '';
+                html += `
+                    <div class="matrix-cell">
+                        <input type="number" step="any" id="matA_${i}_${j}" value="${val}">
+                        <span class="matrix-var">x<sub>${j + 1}</sub></span>
+                        ${plus}
+                    </div>
+                `;
+            }
+            let bVal = i + 1;
+            if (preset && preset.B && preset.B[i] !== undefined) bVal = preset.B[i];
+            html += `
+                <span class="matrix-eq">=</span>
+                <div class="matrix-cell">
+                    <input type="number" step="any" id="matB_${i}" value="${bVal}" style="border-color:#1d4ed8;">
+                </div>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function remplirExempleSysteme() {
+        const n = parseInt(document.getElementById('sysSize').value, 10) || 3;
+        if (n === 3) {
+            genererMatriceSysteme({
+                A: [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]],
+                B: [8, -11, -3]
+            });
+        } else {
+            // Exemple bien conditionné (diagonale dominante) pour tout n
+            const A = [], B = [];
+            for (let i = 0; i < n; i++) {
+                const row = [];
+                let sum = 0;
+                for (let j = 0; j < n; j++) {
+                    const v = (i === j) ? (n + 2) : ((i + j) % 2 === 0 ? 1 : -1);
+                    row.push(v);
+                    sum += v * (j + 1);
+                }
+                A.push(row);
+                B.push(sum);
+            }
+            genererMatriceSysteme({ A, B });
+        }
+        resoudreSystemeN();
+    }
+
+    function viderMatriceSysteme() {
+        const n = parseInt(document.getElementById('sysSize').value, 10) || 3;
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+                const el = document.getElementById(`matA_${i}_${j}`);
+                if (el) el.value = 0;
+            }
+            const bEl = document.getElementById(`matB_${i}`);
+            if (bEl) bEl.value = 0;
+        }
+        document.getElementById('sysResult').style.display = 'none';
+    }
+
+    function resoudreSystemeN() {
+        const n = parseInt(document.getElementById('sysSize').value, 10);
+        const resDiv = document.getElementById('sysResult');
+        resDiv.style.display = 'block';
+
+        const A = [], B = [];
+        for (let i = 0; i < n; i++) {
+            const row = [];
+            for (let j = 0; j < n; j++) {
+                const v = parseFloat(document.getElementById(`matA_${i}_${j}`).value);
+                if (isNaN(v)) {
+                    resDiv.className = "result-box error";
+                    resDiv.innerHTML = "Veuillez remplir tous les coefficients avec des nombres valides.";
+                    return;
+                }
+                row.push(v);
+            }
+            const bv = parseFloat(document.getElementById(`matB_${i}`).value);
+            if (isNaN(bv)) {
+                resDiv.className = "result-box error";
+                resDiv.innerHTML = "Veuillez remplir tout le second membre B avec des nombres valides.";
+                return;
+            }
+            A.push(row);
+            B.push(bv);
+        }
+
+        try {
+            const det = math.det(A);
+            const eps = 1e-10;
+
+            if (Math.abs(det) > eps) {
+                const sol = math.lusolve(A, B);
+                const lines = sol.map((val, idx) => {
+                    const num = Math.abs(val[0]) < 1e-10 ? 0 : val[0];
+                    return `<code>x<sub>${idx + 1}</sub> = ${Number(num.toFixed(6))}</code>`;
+                });
+                resDiv.className = "result-box";
+                resDiv.innerHTML =
+                    `<b>Système de Cramer (Solution unique)</b> — Déterminant : <code>det(A) = ${Number(det.toFixed(6))}</code><br>`
+                    + `<div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:10px;">${lines.join(' ')}</div>`;
+            } else {
+                // Diagnostic par élimination de Gauss-Jordan sur [A | B]
+                const M = A.map((r, i) => [...r, B[i]]);
+                let lead = 0;
+                for (let r = 0; r < n; r++) {
+                    if (lead >= n) break;
+                    let i = r;
+                    while (Math.abs(M[i][lead]) < eps) {
+                        i++;
+                        if (i === n) {
+                            i = r;
+                            lead++;
+                            if (lead === n) break;
+                        }
+                    }
+                    if (lead === n) break;
+                    [M[i], M[r]] = [M[r], M[i]];
+                    const div = M[r][lead];
+                    for (let j = 0; j <= n; j++) M[r][j] /= div;
+                    for (let k = 0; k < n; k++) {
+                        if (k !== r) {
+                            const factor = M[k][lead];
+                            for (let j = 0; j <= n; j++) M[k][j] -= factor * M[r][j];
+                        }
+                    }
+                    lead++;
+                }
+
+                let inconsistent = false;
+                for (let r = 0; r < n; r++) {
+                    const allZeroA = M[r].slice(0, n).every(v => Math.abs(v) < 1e-8);
+                    if (allZeroA && Math.abs(M[r][n]) > 1e-8) {
+                        inconsistent = true;
+                        break;
+                    }
+                }
+
+                resDiv.className = inconsistent ? "result-box error" : "result-box warn";
+                resDiv.innerHTML = inconsistent
+                    ? `<b>Système incompatible (Aucune solution)</b> — <code>det(A) = 0</code>. Les équations sont contradictoires.`
+                    : `<b>Système indéterminé (Infinité de solutions)</b> — <code>det(A) = 0</code>. Au moins une équation est combinaison linéaire des autres.`;
+            }
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur lors de la résolution : " + err.message;
+        }
+    }
+
+    // ---- ÉQUATION DIFFÉRENTIELLE D'ORDRE 2 : a(x)y'' + b(x)y' + c(x)y = g(x) (RK4) ----
+    let odeChart = null;
+    function resetZoomODE() { if (odeChart) odeChart.resetZoom(); }
+
+    function chargerPresetEDO(name) {
+        if (name === 'var') {
+            document.getElementById('odeA').value = '1 + x^2';
+            document.getElementById('odeB').value = '2*x';
+            document.getElementById('odeC').value = 'cos(x)';
+            document.getElementById('odeG').value = 'sin(x)';
+            document.getElementById('odeX0').value = '0';
+            document.getElementById('odeY0').value = '1';
+            document.getElementById('odeDy0').value = '0';
+            document.getElementById('odeXMin').value = '-3';
+            document.getElementById('odeXMax').value = '8';
+        } else if (name === 'damped') {
+            document.getElementById('odeA').value = '1';
+            document.getElementById('odeB').value = '0.4';
+            document.getElementById('odeC').value = '4';
+            document.getElementById('odeG').value = 'cos(2*x)';
+            document.getElementById('odeX0').value = '0';
+            document.getElementById('odeY0').value = '1';
+            document.getElementById('odeDy0').value = '0';
+            document.getElementById('odeXMin').value = '0';
+            document.getElementById('odeXMax').value = '15';
+        } else if (name === 'airy') {
+            document.getElementById('odeA').value = '1';
+            document.getElementById('odeB').value = '0';
+            document.getElementById('odeC').value = '-x';
+            document.getElementById('odeG').value = '0';
+            document.getElementById('odeX0').value = '0';
+            document.getElementById('odeY0').value = '0.35503';
+            document.getElementById('odeDy0').value = '-0.25882';
+            document.getElementById('odeXMin').value = '-8';
+            document.getElementById('odeXMax').value = '4';
+        } else if (name === 'bessel') {
+            document.getElementById('odeA').value = 'x^2';
+            document.getElementById('odeB').value = 'x';
+            document.getElementById('odeC').value = 'x^2 - 1';
+            document.getElementById('odeG').value = '0';
+            document.getElementById('odeX0').value = '1';
+            document.getElementById('odeY0').value = '0.44005';
+            document.getElementById('odeDy0').value = '0.32515';
+            document.getElementById('odeXMin').value = '0.2';
+            document.getElementById('odeXMax').value = '12';
+        }
+        resoudreEDO2();
+    }
+
+    function rk4Integrate(fAccel, x0, y0, v0, xTarget, steps) {
+        const pts = [];
+        const h = (xTarget - x0) / steps;
+        let x = x0, y = y0, v = v0;
+        let singular = false;
+
+        for (let i = 0; i < steps; i++) {
+            const k1y = v;
+            const k1v = fAccel(x, y, v);
+            if (!isFinite(k1v)) { singular = true; break; }
+
+            const k2y = v + 0.5 * h * k1v;
+            const k2v = fAccel(x + 0.5 * h, y + 0.5 * h * k1y, v + 0.5 * h * k1v);
+            if (!isFinite(k2v)) { singular = true; break; }
+
+            const k3y = v + 0.5 * h * k2v;
+            const k3v = fAccel(x + 0.5 * h, y + 0.5 * h * k2y, v + 0.5 * h * k2v);
+            if (!isFinite(k3v)) { singular = true; break; }
+
+            const k4y = v + h * k3v;
+            const k4v = fAccel(x + h, y + h * k3y, v + h * k3v);
+            if (!isFinite(k4v)) { singular = true; break; }
+
+            y += (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+            v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+            x += h;
+
+            if (!isFinite(y) || !isFinite(v) || Math.abs(y) > 1e7) {
+                singular = true;
+                break;
+            }
+            pts.push({ x, y, v });
+        }
+        return { pts, singular };
+    }
+
+    function resoudreEDO2() {
+        const aStr = document.getElementById('odeA').value.trim();
+        const bStr = document.getElementById('odeB').value.trim();
+        const cStr = document.getElementById('odeC').value.trim();
+        const gStr = document.getElementById('odeG').value.trim();
+        const x0 = parseFloat(document.getElementById('odeX0').value);
+        const y0 = parseFloat(document.getElementById('odeY0').value);
+        const dy0 = parseFloat(document.getElementById('odeDy0').value);
+        const xMin = parseFloat(document.getElementById('odeXMin').value);
+        const xMax = parseFloat(document.getElementById('odeXMax').value);
+        const showDy = document.getElementById('odeShowDy').checked;
+        const resDiv = document.getElementById('odeResult');
+        resDiv.style.display = 'block';
+
+        if (isNaN(x0) || isNaN(y0) || isNaN(dy0) || isNaN(xMin) || isNaN(xMax) || xMin >= xMax) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez entrer des conditions initiales et un intervalle valides (X min < X max).";
+            return;
+        }
+        if (x0 < xMin || x0 > xMax) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = `Le point initial x₀ (${x0}) doit appartenir à l'intervalle [${xMin}, ${xMax}].`;
+            return;
+        }
+
+        let fa, fb, fc, fg;
+        try {
+            const ca = math.compile(aStr);
+            const cb = math.compile(bStr);
+            const cc = math.compile(cStr);
+            const cg = math.compile(gStr);
+            fa = (x) => ca.evaluate({ x });
+            fb = (x) => cb.evaluate({ x });
+            fc = (x) => cc.evaluate({ x });
+            fg = (x) => cg.evaluate({ x });
+            // Test d'évaluation en x0
+            const a0 = fa(x0);
+            if (!isFinite(a0) || Math.abs(a0) < 1e-10) {
+                resDiv.className = "result-box error";
+                resDiv.innerHTML = `Singularité détectée : <code>a(x₀) = 0</code> en x₀ = ${x0}. Choisissez un autre point initial x₀.`;
+                return;
+            }
+            fb(x0); fc(x0); fg(x0);
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans la syntaxe des fonctions a(x), b(x), c(x) ou g(x) : " + err.message;
+            return;
+        }
+
+        const fAccel = (x, y, v) => {
+            const ax = fa(x);
+            if (!isFinite(ax) || Math.abs(ax) < 1e-9) return NaN;
+            return (fg(x) - fb(x) * v - fc(x) * y) / ax;
+        };
+
+        const totalSteps = 600;
+        const span = xMax - xMin;
+        const leftSteps = Math.max(0, Math.round(totalSteps * ((x0 - xMin) / span)));
+        const rightSteps = Math.max(0, Math.round(totalSteps * ((xMax - x0) / span)));
+
+        let leftRes = { pts: [], singular: false };
+        let rightRes = { pts: [], singular: false };
+
+        if (leftSteps > 0) leftRes = rk4Integrate(fAccel, x0, y0, dy0, xMin, leftSteps);
+        if (rightSteps > 0) rightRes = rk4Integrate(fAccel, x0, y0, dy0, xMax, rightSteps);
+
+        const allPts = [
+            ...leftRes.pts.reverse(),
+            { x: x0, y: y0, v: dy0 },
+            ...rightRes.pts
+        ];
+
+        const yData = allPts.map(p => ({ x: p.x, y: p.y }));
+        const dyData = allPts.map(p => ({ x: p.x, y: p.v }));
+
+        const firstPt = allPts[0];
+        const lastPt = allPts[allPts.length - 1];
+        const yVals = allPts.map(p => p.y);
+        const yMinVal = Math.min(...yVals);
+        const yMaxVal = Math.max(...yVals);
+
+        const warnHtml = (leftRes.singular || rightRes.singular)
+            ? `<br><span style="color:#fde68a;">⚠ Intégration arrêtée avant une borne : singularité (a(x) ≈ 0) ou divergence détectée.</span>`
+            : '';
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML =
+            `<b>Équation :</b> <code>(${aStr})·y'' + (${bStr})·y' + (${cStr})·y = ${gStr}</code><br>`
+            + `<b>Conditions initiales :</b> y(${x0}) = <b>${y0}</b>, y'(${x0}) = <b>${dy0}</b><br>`
+            + `<b>Valeurs calculées (RK4) :</b> y(${firstPt.x.toFixed(2)}) ≈ <code>${firstPt.y.toFixed(4)}</code> • y(${lastPt.x.toFixed(2)}) ≈ <code>${lastPt.y.toFixed(4)}</code><br>`
+            + `<small style="color:#94a3b8;">Extremums sur l'intervalle tracé : min(y) ≈ ${yMinVal.toFixed(4)}, max(y) ≈ ${yMaxVal.toFixed(4)}</small>`
+            + warnHtml;
+
+        const datasets = [
+            { label: 'Solution y(x)', data: yData, borderColor: '#f8fafc', borderWidth: 2.5, pointRadius: 0, fill: false, showLine: true },
+            { label: `Point initial (x₀, y₀)`, data: [{ x: x0, y: y0 }], backgroundColor: '#facc15', borderColor: '#facc15', pointRadius: 6, showLine: false }
+        ];
+        if (showDy) {
+            datasets.push({ label: "Dérivée y'(x)", data: dyData, borderColor: '#60a5fa', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0, fill: false, showLine: true });
+        }
+
+        const ctx = document.getElementById('odeChart').getContext('2d');
+        if (odeChart) odeChart.destroy();
+        odeChart = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', title: { display: true, text: 'x', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', title: { display: true, text: 'y(x)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // ---- OUTILS MATHS ----
+    function calculerOutils() {
+        const expr = document.getElementById('toolFunc').value;
+        const x0Val = document.getElementById('evalX').value;
+        const resDiv = document.getElementById('toolResult');
+        resDiv.style.display = 'block';
+        try {
+            const derivNode = math.derivative(expr, 'x');
+            const simplDeriv = math.simplify(derivNode).toString();
+            let html = `<b>Dérivée :</b> f'(x) = <code>${simplDeriv}</code><br>`;
+            if (x0Val !== "") {
+                const x0 = parseFloat(x0Val);
+                const fVal = math.evaluate(expr, { x: x0 });
+                const dfVal = math.evaluate(derivNode.toString(), { x: x0 });
+                html += `<br><b>Évaluation en x₀ = ${x0} :</b> f(${x0}) = <b>${Number(fVal).toFixed(5)}</b>, f'(${x0}) = <b>${Number(dfVal).toFixed(5)}</b><br>`;
+                html += `Tangente : <code>y = ${Number(dfVal).toFixed(3)}(x - ${x0}) + ${Number(fVal).toFixed(3)}</code>`;
+            }
+            resDiv.className = "result-box";
+            resDiv.innerHTML = html;
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur : " + err.message;
+        }
+    }
+
+    function chercherRacines() {
+        const expr = document.getElementById('rootFunc').value;
+        const a = parseFloat(document.getElementById('rootA').value);
+        const b = parseFloat(document.getElementById('rootB').value);
+        const resDiv = document.getElementById('rootResult');
+        resDiv.style.display = 'block';
+        if (isNaN(a) || isNaN(b) || a >= b) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez entrer un intervalle valide avec Début < Fin.";
+            return;
+        }
+        try {
+            const f = (x) => math.evaluate(expr, { x: x });
+            const steps = 1000, dx = (b - a) / steps, roots = [];
+            let prevX = a, prevY = f(prevX);
+            for (let i = 1; i <= steps; i++) {
+                const currX = a + i * dx, currY = f(currX);
+                if (isFinite(prevY) && isFinite(currY)) {
+                    if (currY === 0) roots.push(currX);
+                    else if (prevY * currY < 0) {
+                        let low = prevX, high = currX;
+                        for (let j = 0; j < 25; j++) {
+                            const mid = (low + high) / 2;
+                            if (f(low) * f(mid) <= 0) high = mid; else low = mid;
+                        }
+                        roots.push((low + high) / 2);
+                    }
+                }
+                prevX = currX; prevY = currY;
+            }
+            resDiv.className = "result-box";
+            resDiv.innerHTML = roots.length === 0
+                ? `Aucune racine réelle détectée sur [${a}, ${b}].`
+                : `Racine(s) : ${roots.map(r => `<b>${r.toFixed(5)}</b>`).join(', ')}`;
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur : " + err.message;
+        }
+    }
+
+    // ---- LISTE DE TES FICHIERS PDF (BAC INFO — TRIMESTRE 01) ----
+    const mesPDFs = [
+        {
+            title: "Série 00 : Mini Problème — Continuité",
+            desc: "Exercice complet (90-120 min) • Étude de fonction, continuité, TVI et encadrement",
+            file: "pdfs/serie00.pdf"
+        },
+        {
+            title: "Série 01 : Continuité + Suite (3 + 1)",
+            desc: "4 exercices (90-120 min) • Continuité, branches infinies, variations et suite récurrente",
+            file: "pdfs/serie01.pdf"
+        },
+        {
+            title: "Série 02 : Limites + Suite (2 + 2)",
+            desc: "4 exercices (90-120 min) • Calculs de limites, suites récurrentes et sommes",
+            file: "pdfs/serie02.pdf"
+        },
+        {
+            title: "Série 03 : Nombres Complexes (3)",
+            desc: "3 exercices (150-180 min) • Équations dans ℂ, géométrie, ensembles de points et transformations",
+            file: "pdfs/serie03.pdf"
+        },
+        {
+            title: "Série 04 : Étude de fonction II (4)",
+            desc: "4 exercices (150-180 min) • Asymptotes, dérivabilité, fonctions trigonométriques et suite associée",
+            file: "pdfs/serie04.pdf"
+        },
+        {
+            title: "Série 05 : Problème de synthèse — Trimestre 01",
+            desc: "Problème complet (90-120 min) • Complexes, étude de fonction et suite numérique",
+            file: "pdfs/serie05.pdf"
+        }
+    ];
+
+    function afficherPDFs() {
+        const container = document.getElementById('pdfList');
+        if (!container) return;
+
+        const openLbl = currentLang === 'fr' ? 'Ouvrir' : 'Open';
+        const dlLbl = currentLang === 'fr' ? 'Télécharger' : 'Download';
+
+        if (mesPDFs.length === 0) {
+            container.innerHTML = `<p style="color:#94a3b8;">Aucun PDF disponible pour le moment.</p>`;
+            return;
+        }
+
+        container.innerHTML = mesPDFs.map(pdf => `
+            <div class="pdf-item">
+                <div>
+                    <h3>📄 ${pdf.title}</h3>
+                    <p>${pdf.desc}</p>
+                </div>
+                <div class="pdf-actions">
+                    <a href="${pdf.file}" target="_blank" class="pdf-btn-open">${openLbl}</a>
+                    <a href="${pdf.file}" download class="pdf-btn-dl">${dlLbl}</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.onload = function() {
+        try {
+            calculerEtTracer();
+            genererMatriceSysteme({
+                A: [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]],
+                B: [8, -11, -3]
+            });
+            afficherPDFs();
+        } catch (e) { console.error(e); }
+    };
+</script>
+
+</body>
+</html>
