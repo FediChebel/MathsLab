@@ -1,0 +1,2757 @@
+html_code = r"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathsLab | Fedi Chebel - IPEIN</title>
+    <!-- Bibliothèques Math.js, Chart.js, Zoom, KaTeX (LaTeX) et jsPDF (Export PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Polices artistiques -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #0a0a0c;
+            --bg-dark-blue: #0f172a;
+            --bg-card: #161b26;
+            --accent-blue: #1d4ed8;
+            --accent-hover: #2563eb;
+            --accent-gold: #eab308;
+            --text-white: #f8fafc;
+            --text-gray: #94a3b8;
+            --border-color: #273244;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-black) 0%, var(--bg-dark-blue) 100%);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(10, 10, 12, 0.94);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .signature {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.35rem;
+            color: var(--text-white);
+            letter-spacing: 1px;
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 12px;
+        }
+
+        .signature span {
+            font-family: 'Cinzel Decorative', serif;
+            font-style: normal;
+            font-size: 0.8rem;
+            color: #60a5fa;
+            display: block;
+            letter-spacing: 2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        nav { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-gray);
+            border: 1px solid transparent;
+            padding: 7px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-white); background-color: rgba(255, 255, 255, 0.06); }
+        .tab-btn.active { background-color: var(--accent-blue); color: var(--text-white); }
+
+        .lang-btn {
+            background-color: var(--bg-card);
+            color: #60a5fa;
+            border: 1px solid var(--accent-blue);
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+        .lang-btn:hover { background-color: var(--accent-blue); color: white; }
+
+        main { max-width: 1100px; width: 100%; margin: 28px auto; padding: 0 20px; flex: 1; }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 24px;
+        }
+
+        h1, h2, h3 { color: var(--text-white); margin-bottom: 12px; }
+        p { color: var(--text-gray); line-height: 1.65; margin-bottom: 12px; }
+
+        /* ---- HERO ACCUEIL AVEC MONTRE ROMAINE & PORTRAIT MATHÉMATICIEN ---- */
+        .hero { text-align: center; padding: 34px 20px 28px; position: relative; overflow: hidden; }
+        .hero-top { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 18px; }
+
+        .watch-portrait-stage {
+            position: relative;
+            width: 286px;
+            height: 286px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 4px auto 8px;
+        }
+
+        .watch-glow {
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(234, 179, 8, 0.12) 55%, transparent 72%);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        .watch-bezel-rotating {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            animation: rotateWatch 48s linear infinite;
+            pointer-events: none;
+        }
+
+        .watch-bezel-counter {
+            position: absolute;
+            inset: 26px;
+            width: calc(100% - 52px);
+            height: calc(100% - 52px);
+            animation: rotateWatchReverse 70s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateWatch { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotateWatchReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+        .mathematician-circle {
+            position: relative;
+            width: 184px;
+            height: 184px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #60a5fa;
+            box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.95), 0 0 28px rgba(59, 130, 246, 0.45);
+            background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090d16 80%);
+            z-index: 2;
+        }
+        .mathematician-circle svg { width: 100%; height: 100%; display: block; }
+
+        .portrait-caption {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.92rem;
+            color: #93c5fd;
+            letter-spacing: 0.5px;
+            margin-top: -10px;
+        }
+
+        .hero h1 { font-size: 2.1rem; margin-bottom: 10px; }
+        .hero-cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 26px;
+            text-align: left;
+        }
+        .feature-item {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 8px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .feature-item:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+        .feature-item h3 { color: #60a5fa; font-size: 1rem; }
+
+        /* ---- FORMULAIRES & GRILLES ---- */
+        .controls { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+        .controls-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+        .controls-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+        .controls-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+        .input-group { display: flex; flex-direction: column; }
+        label { font-size: 0.82rem; font-weight: 600; color: var(--text-gray); margin-bottom: 5px; }
+
+        input[type="text"], input[type="number"], select {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.94rem;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent-blue); }
+
+        .math-keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+            padding: 10px;
+            background: var(--bg-black);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        .key-btn {
+            background: #1e293b;
+            color: var(--text-white);
+            border: 1px solid #334155;
+            padding: 6px 11px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+        .key-btn:hover { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+        .checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-gray);
+            font-size: 0.89rem;
+            cursor: pointer;
+        }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+
+        button.action-btn {
+            flex: 1;
+            min-width: 165px;
+            padding: 11px 16px;
+            background-color: var(--accent-blue);
+            color: var(--text-white);
+            border: none;
+            border-radius: 6px;
+            font-size: 0.93rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+        button.action-btn:hover { background-color: var(--accent-hover); }
+
+        button.secondary-btn {
+            padding: 11px 16px;
+            background-color: #334155;
+            color: var(--text-white);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        button.secondary-btn:hover { background-color: #475569; }
+
+        button.pdf-export-btn {
+            padding: 11px 16px;
+            background-color: #b45309;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        button.pdf-export-btn:hover { background-color: #d97706; }
+
+        .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .preset-btn {
+            background: rgba(30, 41, 59, 0.9);
+            color: #93c5fd;
+            border: 1px solid #334155;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+
+        /* ---- MATRICE SYSTÈME N x N ---- */
+        .matrix-wrapper {
+            overflow-x: auto;
+            padding: 14px;
+            background: var(--bg-black);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+        .matrix-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: max-content; }
+        .matrix-row:last-child { margin-bottom: 0; }
+        .matrix-cell { display: flex; align-items: center; gap: 4px; }
+        .matrix-cell input { width: 70px; padding: 7px 8px; text-align: center; font-size: 0.9rem; }
+        .matrix-var { color: #60a5fa; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+        .matrix-eq { color: #eab308; font-weight: 700; padding: 0 6px; font-size: 1rem; }
+
+        .eq-banner {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-size: 1.08rem;
+            color: #e2e8f0;
+        }
+
+        /* ---- RÉSULTATS & TABLEAUX DE VARIATION / CONVEXITÉ ---- */
+        .result-box {
+            margin-top: 14px;
+            padding: 15px 18px;
+            background-color: rgba(29, 78, 216, 0.14);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 6px;
+            font-size: 0.94rem;
+            color: var(--text-white);
+            line-height: 1.75;
+            overflow-x: auto;
+        }
+        .result-box.error { background-color: rgba(220, 38, 38, 0.15); border-left-color: #ef4444; color: #fca5a5; }
+        .result-box.warn { background-color: rgba(234, 179, 8, 0.15); border-left-color: #eab308; color: #fde68a; }
+
+        .var-table-wrap {
+            overflow-x: auto;
+            margin-top: 14px;
+            background: #0b0f19;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .var-table-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 10px;
+        }
+        table.math-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 480px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        table.math-table th, table.math-table td {
+            border: 1px solid #334155;
+            padding: 9px 10px;
+            vertical-align: middle;
+        }
+        table.math-table th {
+            background: rgba(30, 41, 59, 0.85);
+            color: #93c5fd;
+            font-weight: 600;
+            width: 96px;
+        }
+        .sign-pos { color: #34d399; font-weight: 700; font-size: 1.05rem; }
+        .sign-neg { color: #f87171; font-weight: 700; font-size: 1.05rem; }
+        .sign-zero { color: #facc15; font-weight: 700; }
+        .arrow-up { color: #34d399; font-size: 1.4rem; font-weight: 700; display: block; }
+        .arrow-down { color: #f87171; font-size: 1.4rem; font-weight: 700; display: block; }
+        .conv-cup { color: #38bdf8; font-weight: 600; }
+        .conv-cap { color: #c084fc; font-weight: 600; }
+
+        .seq-table-scroll {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        table.seq-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        table.seq-table th, table.seq-table td {
+            border-bottom: 1px solid #273244;
+            padding: 7px 10px;
+        }
+        table.seq-table th {
+            background: #0f172a;
+            color: #60a5fa;
+            position: sticky;
+            top: 0;
+        }
+
+        .chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .chip {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 3px 9px;
+            border-radius: 14px;
+            font-size: 0.84rem;
+        }
+
+        .chart-container {
+            margin-top: 18px;
+            position: relative;
+            height: 430px;
+            width: 100%;
+            background-color: #0b0f19;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .notepad {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 18px;
+            font-size: 0.86rem;
+        }
+        .notepad h3 { color: #60a5fa; font-size: 0.98rem; margin-bottom: 8px; }
+        .notepad ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; color: var(--text-gray); }
+
+        .pdf-list { display: grid; gap: 12px; margin-top: 15px; }
+        .pdf-item {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pdf-item h3 { color: #60a5fa; font-size: 1.04rem; margin-bottom: 4px; }
+        .pdf-item p { margin: 0; font-size: 0.88rem; color: var(--text-gray); }
+        .pdf-actions { display: flex; gap: 8px; }
+        .pdf-btn-open {
+            text-decoration: none;
+            background: var(--accent-blue);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .pdf-btn-open:hover { background: var(--accent-hover); }
+        .pdf-btn-dl {
+            text-decoration: none;
+            background: #334155;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .pdf-btn-dl:hover { background: #475569; }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(10, 10, 12, 0.85);
+        }
+
+        code { background-color: #0a0a0c; color: #60a5fa; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+        .katex { font-size: 1.06em; color: #f8fafc; }
+
+        @media (max-width: 740px) {
+            .controls, .controls-3, .controls-4, .controls-2 { grid-template-columns: 1fr; }
+            header { justify-content: center; text-align: center; }
+            .signature { border-left: none; padding-left: 0; }
+            .watch-portrait-stage { width: 246px; height: 246px; }
+            .mathematician-circle { width: 158px; height: 158px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="signature">
+        Fedi Chebel
+        <span>IPEIN</span>
+    </div>
+    <div class="nav-right">
+        <nav>
+            <button class="tab-btn active" onclick="openTab('accueil', this)" data-i18n="nav_home">Accueil</button>
+            <button class="tab-btn" onclick="openTab('grapheur', this)" data-i18n="nav_grapher">Grapheur</button>
+            <button class="tab-btn" onclick="openTab('suites_dl', this)" data-i18n="nav_seq_dl">Suites & DL</button>
+            <button class="tab-btn" onclick="openTab('complexe', this)" data-i18n="nav_complex">Complexe</button>
+            <button class="tab-btn" onclick="openTab('systemes', this)" data-i18n="nav_sys_ode">Systèmes & EDO</button>
+            <button class="tab-btn" onclick="openTab('arithmetique', this)" data-i18n="nav_arith">Arithmétique & Algèbre</button>
+            <button class="tab-btn" onclick="openTab('exercices', this)" data-i18n="nav_exercises">Bac Info</button>
+        </nav>
+        <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
+    </div>
+</header>
+
+<main>
+    <!-- ========================================================= -->
+    <!-- ONGLET 1 : ACCUEIL                                        -->
+    <!-- ========================================================= -->
+    <section id="accueil" class="tab-content active">
+        <div class="card hero">
+            <div class="hero-top">
+                <div class="watch-portrait-stage" aria-label="Portrait symbolique d'un mathématicien entouré d'un cadran romain">
+                    <div class="watch-glow"></div>
+
+                    <!-- Cadran romain tournant -->
+                    <svg class="watch-bezel-rotating" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#facc15"/>
+                                <stop offset="50%" stop-color="#60a5fa"/>
+                                <stop offset="100%" stop-color="#eab308"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="150" cy="150" r="144" fill="none" stroke="url(#goldRing)" stroke-width="2" stroke-opacity="0.8"/>
+                        <circle cx="150" cy="150" r="138" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3 4"/>
+                        <circle cx="150" cy="150" r="108" fill="none" stroke="rgba(96,165,250,0.45)" stroke-width="1.2"/>
+                        <g font-family="'Cinzel Decorative', 'Playfair Display', serif" font-size="14" font-weight="700" fill="#e2e8f0" text-anchor="middle" dominant-baseline="central">
+                            <text x="150" y="25" fill="#facc15">XII</text>
+                            <text x="212.5" y="41.7" transform="rotate(30 212.5 41.7)">I</text>
+                            <text x="258.3" y="87.5" transform="rotate(60 258.3 87.5)">II</text>
+                            <text x="275" y="150" transform="rotate(90 275 150)" fill="#facc15">III</text>
+                            <text x="258.3" y="212.5" transform="rotate(120 258.3 212.5)">IV</text>
+                            <text x="212.5" y="258.3" transform="rotate(150 212.5 258.3)">V</text>
+                            <text x="150" y="275" transform="rotate(180 150 275)" fill="#facc15">VI</text>
+                            <text x="87.5" y="258.3" transform="rotate(210 87.5 258.3)">VII</text>
+                            <text x="41.7" y="212.5" transform="rotate(240 41.7 212.5)">VIII</text>
+                            <text x="25" y="150" transform="rotate(270 25 150)" fill="#facc15">IX</text>
+                            <text x="41.7" y="87.5" transform="rotate(300 41.7 87.5)">X</text>
+                            <text x="87.5" y="41.7" transform="rotate(330 87.5 41.7)">XI</text>
+                        </g>
+                        <g stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(15 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(45 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(75 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(105 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(135 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(165 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(195 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(225 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(255 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(285 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(315 150 150)"/>
+                            <line x1="150" y1="6" x2="150" y2="12" transform="rotate(345 150 150)"/>
+                        </g>
+                    </svg>
+
+                    <svg class="watch-bezel-counter" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(234,179,8,0.35)" stroke-width="1" stroke-dasharray="2 6"/>
+                        <circle cx="120" cy="8" r="3" fill="#facc15"/>
+                        <circle cx="120" cy="232" r="3" fill="#60a5fa"/>
+                        <circle cx="8" cy="120" r="2.5" fill="#38bdf8"/>
+                        <circle cx="232" cy="120" r="2.5" fill="#facc15"/>
+                    </svg>
+
+                    <!-- Portrait mathématicien fictif -->
+                    <div class="mathematician-circle">
+                        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="bgPortrait" cx="50%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#1e3a5f"/>
+                                    <stop offset="65%" stop-color="#0f172a"/>
+                                    <stop offset="100%" stop-color="#05070c"/>
+                                </radialGradient>
+                                <linearGradient id="coatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1e293b"/>
+                                    <stop offset="100%" stop-color="#0b1120"/>
+                                </linearGradient>
+                                <linearGradient id="goldText" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fde047"/>
+                                    <stop offset="100%" stop-color="#60a5fa"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="200" height="200" fill="url(#bgPortrait)"/>
+                            <g stroke="rgba(96,165,250,0.12)" stroke-width="0.7" fill="none">
+                                <circle cx="100" cy="90" r="68"/>
+                                <circle cx="100" cy="90" r="46" stroke-dasharray="3 3"/>
+                                <line x1="15" y1="90" x2="185" y2="90"/>
+                                <line x1="100" y1="15" x2="100" y2="185"/>
+                            </g>
+                            <g font-family="'Playfair Display', serif" font-style="italic" opacity="0.55">
+                                <text x="20" y="54" fill="#60a5fa" font-size="16">π</text>
+                                <text x="166" y="56" fill="#facc15" font-size="16">e</text>
+                                <text x="16" y="114" fill="#93c5fd" font-size="13">∫</text>
+                                <text x="172" y="116" fill="#93c5fd" font-size="13">∑</text>
+                                <text x="32" y="34" fill="#cbd5e1" font-size="10">3.14159</text>
+                                <text x="134" y="34" fill="#cbd5e1" font-size="10">2.71828</text>
+                                <text x="22" y="148" fill="#fde047" font-size="11">φ</text>
+                                <text x="166" y="148" fill="#60a5fa" font-size="12">∞</text>
+                            </g>
+                            <path d="M 32 200 C 36 154, 62 142, 100 142 C 138 142, 164 154, 168 200 Z" fill="url(#coatGrad)" stroke="#3b82f6" stroke-width="1.2"/>
+                            <polygon points="100,144 88,162 100,174 112,162" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+                            <text x="100" y="164" text-anchor="middle" fill="#facc15" font-family="'Playfair Display', serif" font-size="11" font-weight="700">π</text>
+                            <text x="100" y="190" text-anchor="middle" fill="#93c5fd" font-family="'Inter', sans-serif" font-size="9.5" letter-spacing="1">e^(iπ) + 1 = 0</text>
+                            <rect x="89" y="122" width="22" height="24" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="0.9"/>
+                            <path d="M 60 88 C 56 54, 76 38, 100 38 C 124 38, 144 54, 140 88 C 145 72, 142 52, 126 42 C 110 32, 90 32, 74 42 C 58 52, 55 72, 60 88 Z" fill="#0f172a" stroke="#60a5fa" stroke-width="1.2"/>
+                            <g font-family="'Playfair Display', serif" font-style="italic" fill="#60a5fa" text-anchor="middle" opacity="0.9">
+                                <text x="100" y="51" font-size="13" fill="#facc15">∞  π  e</text>
+                                <text x="74" y="61" font-size="11">∑  √</text>
+                                <text x="126" y="61" font-size="11">∫  φ</text>
+                            </g>
+                            <path d="M 68 74 C 68 56, 132 56, 132 74 C 132 106, 118 130, 100 130 C 82 130, 68 106, 68 74 Z" fill="#111827" stroke="url(#goldText)" stroke-width="1.5"/>
+                            <g stroke="#facc15" stroke-width="1.7" fill="rgba(59,130,246,0.16)">
+                                <circle cx="85" cy="88" r="11"/>
+                                <circle cx="115" cy="88" r="11"/>
+                                <path d="M 96 88 Q 100 84 104 88" fill="none"/>
+                            </g>
+                            <text x="85" y="92" text-anchor="middle" fill="#e2e8f0" font-family="'Playfair Display', serif" font-size="11">π</text>
+                            <text x="115" y="92" text-anchor="middle" fill="#e2e8f0" font-family="'Playfair Display', serif" font-size="11">e</text>
+                            <path d="M 100 92 C 102 98, 97 103, 100 106" fill="none" stroke="#93c5fd" stroke-width="1.3" stroke-linecap="round"/>
+                            <path d="M 85 113 Q 100 107 115 113" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+                            <text x="100" y="124" text-anchor="middle" fill="#60a5fa" font-family="'Inter', sans-serif" font-size="7.5" letter-spacing="1.2">3.14 • 2.71</text>
+                        </svg>
+                    </div>
+                </div>
+                <div class="portrait-caption" data-i18n="portrait_cap">« Le temps passe, les constantes demeurent — π, e, φ, ∞ »</div>
+            </div>
+
+            <h1 data-i18n="home_title">MathsLab — Plateforme d'Analyse Mathématique</h1>
+            <p data-i18n="home_desc">
+                Espace numérique complet dédié à l'analyse, aux suites récurrentes, aux développements limités, aux nombres complexes, aux systèmes linéaires, aux EDO, à l'arithmétique et à la factorisation — avec rendu LaTeX (KaTeX) en vraies fractions et racines.
+            </p>
+            <div class="hero-cta-row">
+                <button class="action-btn" style="max-width: 220px;" onclick="openTab('grapheur', document.querySelectorAll('.tab-btn')[1])" data-i18n="home_cta">Ouvrir le Grapheur</button>
+                <button class="secondary-btn" onclick="openTab('suites_dl', document.querySelectorAll('.tab-btn')[2])">Suites & DL</button>
+                <button class="secondary-btn" onclick="openTab('arithmetique', document.querySelectorAll('.tab-btn')[5])">Arithmétique & Polynômes</button>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h3>Grapheur Multi-fonctions & PDF</h3>
+                    <p>Superposez f, g, h, détectez les intersections, affichez le tableau de variation, la convexité et exportez en PDF.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Suites Récurrentes & DL</h3>
+                    <p>Tracé en escargot de uₙ₊₁ = f(uₙ) et développements limités de Taylor / Maclaurin en vraies fractions.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Complexes, Systèmes & EDO</h3>
+                    <p>Similitudes, systèmes n×n (Gauss-Jordan) et EDO d'ordre 2 à coefficients variables (RK4).</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Arithmétique, Congruences & Polynômes</h3>
+                    <p>Diviseurs, Bézout, congruences fonctionnelles f(x) ≡ g(x) [mod n(x)] et factorisation dans ℝ[X] et ℂ[X].</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 2 : GRAPHEUR MULTI-FONCTIONS, VARIATIONS, CONVEXITÉ-->
+    <!-- ========================================================= -->
+    <section id="grapheur" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="graph_title">Grapheur Multi-fonctions, Variations, Convexité & Export PDF</h2>
+
+            <div class="controls-3">
+                <div class="input-group">
+                    <label for="func">Fonction principale f(x) :</label>
+                    <input type="text" id="func" value="x^3 - 3*x" placeholder="ex: x^3 - 3*x, sin(x)">
+                </div>
+                <div class="input-group">
+                    <label for="funcG">Fonction g(x) (optionnel — intersections) :</label>
+                    <input type="text" id="funcG" value="x" placeholder="ex: x, cos(x), laisser vide">
+                </div>
+                <div class="input-group">
+                    <label for="funcH">Fonction h(x) (optionnel) :</label>
+                    <input type="text" id="funcH" value="" placeholder="ex: 2*sin(x), laisser vide">
+                </div>
+            </div>
+
+            <div class="math-keyboard">
+                <button class="key-btn" onclick="insertToken('x')">x</button>
+                <button class="key-btn" onclick="insertToken('^2')">x²</button>
+                <button class="key-btn" onclick="insertToken('^3')">x³</button>
+                <button class="key-btn" onclick="insertToken('^')">^</button>
+                <button class="key-btn" onclick="insertToken('sqrt(')">√()</button>
+                <button class="key-btn" onclick="insertToken('abs(')">|x|</button>
+                <button class="key-btn" onclick="insertToken('sin(')">sin()</button>
+                <button class="key-btn" onclick="insertToken('cos(')">cos()</button>
+                <button class="key-btn" onclick="insertToken('tan(')">tan()</button>
+                <button class="key-btn" onclick="insertToken('exp(')">exp()</button>
+                <button class="key-btn" onclick="insertToken('log(')">ln()</button>
+                <button class="key-btn" onclick="insertToken('pi')">π</button>
+                <button class="key-btn" onclick="insertToken('e')">e</button>
+                <button class="key-btn" onclick="insertToken('(')">(</button>
+                <button class="key-btn" onclick="insertToken(')')">)</button>
+                <button class="key-btn" onclick="insertToken('+')">+</button>
+                <button class="key-btn" onclick="insertToken('-')">-</button>
+                <button class="key-btn" onclick="insertToken('*')">*</button>
+                <button class="key-btn" onclick="insertToken('/')">/</button>
+            </div>
+
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="minA">Intégrale a :</label>
+                    <input type="number" id="minA" value="-1" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="maxB">Intégrale b :</label>
+                    <input type="number" id="maxB" value="2" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewXMin">Repère X min :</label>
+                    <input type="number" id="viewXMin" value="-4" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewXMax">Repère X max :</label>
+                    <input type="number" id="viewXMax" value="4" step="any">
+                </div>
+            </div>
+
+            <div class="controls-2">
+                <div class="input-group">
+                    <label for="viewYMin">Repère Y min :</label>
+                    <input type="number" id="viewYMin" value="-5" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="viewYMax">Repère Y max :</label>
+                    <input type="number" id="viewYMax" value="5" step="any">
+                </div>
+            </div>
+
+            <div class="checkbox-row">
+                <label class="checkbox-group"><input type="checkbox" id="showDerivative" checked><span>Tracer f'(x)</span></label>
+                <label class="checkbox-group"><input type="checkbox" id="showSecondDeriv"><span>Tracer f''(x)</span></label>
+                <label class="checkbox-group"><input type="checkbox" id="showIntegralArea" checked><span>Afficher l'aire [a, b]</span></label>
+            </div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="calculerEtTracer()">Tracer & Analyser (Variations, Convexité, Intersections)</button>
+                <button class="secondary-btn" onclick="resetZoomChart()">Réinitialiser Zoom</button>
+                <button class="pdf-export-btn" onclick="exporterGraphePDF()">Exporter en PDF</button>
+            </div>
+
+            <div id="result" class="result-box">Cliquez sur le bouton pour lancer le calcul.</div>
+
+            <div class="chart-container">
+                <canvas id="myChart"></canvas>
+            </div>
+            <p style="font-size: 0.82rem; margin-top: 8px;">Astuce : Molette pour zoomer, clic gauche maintenu pour déplacer le graphe. Les losanges dorés indiquent les points d'intersection.</p>
+
+            <!-- Tableau de variation -->
+            <div id="variationContainer" class="var-table-wrap" style="display:none;"></div>
+
+            <!-- Tableau de convexité -->
+            <div id="convexityContainer" class="var-table-wrap" style="display:none;"></div>
+
+            <div class="notepad">
+                <h3>Bloc-notes : Guide des notations</h3>
+                <ul>
+                    <li><code>*</code> : Multiplication (ex: <code>2*x</code>)</li>
+                    <li><code>^</code> : Puissance (ex: <code>x^3</code>)</li>
+                    <li><code>sqrt(x)</code> : Racine carrée √x</li>
+                    <li><code>abs(x)</code> : Valeur absolue |x|</li>
+                    <li><code>log(x)</code> : Logarithme népérien ln(x)</li>
+                    <li><code>exp(x)</code> : Exponentielle e^x</li>
+                    <li><code>sin(x)</code>, <code>cos(x)</code> : En radians</li>
+                    <li><code>pi</code>, <code>e</code> : Constantes π et e</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 3 : SUITES RÉCURRENTES & DÉVELOPPEMENTS LIMITÉS    -->
+    <!-- ========================================================= -->
+    <section id="suites_dl" class="tab-content">
+        <!-- PARTIE 1 : SUITES RÉCURRENTES -->
+        <div class="card">
+            <h2>Visualisation des Suites Récurrentes uₙ₊₁ = f(uₙ)</h2>
+            <p>Trace la courbe de <code>f(x)</code>, la première bissectrice <code>y = x</code> et la construction en « escargot » (toile d'araignée) des termes successifs.</p>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetSuite('bac4')">Bac Info S04 : (4x+2)/(x+3), u₀=0</button>
+                <button class="preset-btn" onclick="chargerPresetSuite('bac5')">Bac Info S05 : 4x/(x+2), u₀=1</button>
+                <button class="preset-btn" onclick="chargerPresetSuite('cos')">Cosinus : cos(x), u₀=0.2</button>
+                <button class="preset-btn" onclick="chargerPresetSuite('logi')">Logistique : 2.8*x*(1-x), u₀=0.15</button>
+            </div>
+
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="seqFunc">Fonction de récurrence f(x) :</label>
+                    <input type="text" id="seqFunc" value="(4*x + 2) / (x + 3)">
+                </div>
+                <div class="input-group">
+                    <label for="seqU0">Premier terme u₀ :</label>
+                    <input type="number" id="seqU0" value="0" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="seqN">Nombre de termes N :</label>
+                    <input type="number" id="seqN" value="12" min="2" max="60">
+                </div>
+                <div class="input-group">
+                    <label for="seqBounds">Fenêtre [Xmin, Xmax] :</label>
+                    <input type="text" id="seqBounds" value="-0.5, 3">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="tracerSuiteRecurrente()">Tracer la suite en escargot</button>
+                <button class="secondary-btn" onclick="resetZoomSeq()">Réinitialiser Zoom</button>
+            </div>
+
+            <div id="seqResult" class="result-box" style="display:none;"></div>
+            <div class="chart-container">
+                <canvas id="seqChart"></canvas>
+            </div>
+            <div id="seqTableWrap" class="seq-table-scroll" style="display:none;"></div>
+        </div>
+
+        <!-- PARTIE 2 : DÉVELOPPEMENTS LIMITÉS (TAYLOR / MACLAURIN) -->
+        <div class="card">
+            <h2>Développements Limités (Taylor / Maclaurin)</h2>
+            <p>Calcule le développement limité à l'ordre <code>n</code> au voisinage de <code>x₀</code> en vraies fractions LaTeX et superpose le polynôme de Taylor <code>Tₙ(x)</code> à <code>f(x)</code>.</p>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetDL('sin(x)', 0, 7)">sin(x) en 0 (ordre 7)</button>
+                <button class="preset-btn" onclick="chargerPresetDL('exp(x)', 0, 5)">exp(x) en 0 (ordre 5)</button>
+                <button class="preset-btn" onclick="chargerPresetDL('log(1 + x)', 0, 5)">ln(1+x) en 0 (ordre 5)</button>
+                <button class="preset-btn" onclick="chargerPresetDL('sqrt(1 + x)', 0, 4)">√(1+x) en 0 (ordre 4)</button>
+                <button class="preset-btn" onclick="chargerPresetDL('1 / (1 - x)', 0, 6)">1/(1-x) en 0 (ordre 6)</button>
+            </div>
+
+            <div class="controls-3">
+                <div class="input-group">
+                    <label for="dlFunc">Fonction f(x) :</label>
+                    <input type="text" id="dlFunc" value="sin(x)">
+                </div>
+                <div class="input-group">
+                    <label for="dlX0">Point x₀ :</label>
+                    <input type="number" id="dlX0" value="0" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="dlOrder">Ordre n (1 à 9) :</label>
+                    <input type="number" id="dlOrder" value="5" min="1" max="9">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="calculerDL()">Calculer le DL & Superposer la courbe</button>
+
+            <div id="dlResult" class="result-box" style="display:none;"></div>
+            <div class="chart-container">
+                <canvas id="dlChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 4 : PLAN COMPLEXE                                  -->
+    <!-- ========================================================= -->
+    <section id="complexe" class="tab-content">
+        <div class="card">
+            <h2>Plan Complexe : Points & Similitudes (Directes / Indirectes)</h2>
+            <p>Placez des points complexes z = x + iy et appliquez une similitude directe (<code>z' = a·z + b</code>) ou indirecte (<code>z' = a·z̄ + b</code>).</p>
+
+            <div class="controls">
+                <div class="input-group">
+                    <label for="cplxRe">Partie réelle Re(z) :</label>
+                    <input type="number" id="cplxRe" value="2" step="any">
+                </div>
+                <div class="input-group">
+                    <label for="cplxIm">Partie imaginaire Im(z) :</label>
+                    <input type="number" id="cplxIm" value="1" step="any">
+                </div>
+                <div class="input-group" style="justify-content: flex-end;">
+                    <button class="action-btn" onclick="ajouterPointComplexe()">Ajouter le point M(z)</button>
+                </div>
+            </div>
+
+            <div class="controls-3">
+                <div class="input-group">
+                    <label for="simType">Type de similitude :</label>
+                    <select id="simType">
+                        <option value="direct">Directe : z' = a·z + b</option>
+                        <option value="indirect">Indirecte : z' = a·z̄ + b</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="simA">Paramètre a (ex: 2, i, 1+i) :</label>
+                    <input type="text" id="simA" value="i">
+                </div>
+                <div class="input-group">
+                    <label for="simB">Paramètre b (ex: 1-2i, 0) :</label>
+                    <input type="text" id="simB" value="1 + i">
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="appliquerSimilitude()">Appliquer la similitude</button>
+                <button class="secondary-btn" onclick="resetZoomComplex()">Réinitialiser Zoom</button>
+                <button class="secondary-btn" onclick="viderPlanComplexe()">Tout effacer</button>
+            </div>
+
+            <div id="cplxResult" class="result-box" style="display: none;"></div>
+            <div class="chart-container"><canvas id="complexChart"></canvas></div>
+        </div>
+
+        <div class="card">
+            <h2>Traçage : Cercles, Arcs & Droites</h2>
+            <div class="controls-4">
+                <div class="input-group">
+                    <label for="shapeType">Figure :</label>
+                    <select id="shapeType" onchange="toggleShapeInputs()">
+                        <option value="circle">Cercle |z - z₀| = R</option>
+                        <option value="arc">Arc de cercle</option>
+                        <option value="line">Droite / Segment</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label id="lblP1" for="shapeP1">Centre z₀ :</label>
+                    <input type="text" id="shapeP1" value="0">
+                </div>
+                <div class="input-group">
+                    <label id="lblP2" for="shapeP2">Rayon R :</label>
+                    <input type="text" id="shapeP2" value="3">
+                </div>
+                <div class="input-group" id="arcAnglesGroup" style="display: none;">
+                    <label for="arcAngles">Angles (déb, fin °) :</label>
+                    <input type="text" id="arcAngles" value="0, 120">
+                </div>
+            </div>
+            <button class="action-btn" onclick="ajouterFigureComplexe()">Tracer la figure</button>
+        </div>
+
+        <div class="card">
+            <h2>Résolution d'Équations Complexes (1er & 2nd degré — Rendu LaTeX)</h2>
+            <p style="font-size: 0.9rem;">Résout <code>a·z² + b·z + c = 0</code> (mettez <code>a = 0</code> pour le 1er degré). Solutions affichées en vraies fractions et racines.</p>
+            <div class="controls-3">
+                <div class="input-group"><label for="eqA">Coefficient a :</label><input type="text" id="eqA" value="1"></div>
+                <div class="input-group"><label for="eqB">Coefficient b :</label><input type="text" id="eqB" value="-2"></div>
+                <div class="input-group"><label for="eqC">Coefficient c :</label><input type="text" id="eqC" value="5"></div>
+            </div>
+            <button class="action-btn" onclick="resoudreEquationComplexe()">Résoudre & Placer les racines</button>
+            <div id="eqResult" class="result-box" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 5 : SYSTÈMES n×n & ÉQUATIONS DIFFÉRENTIELLES       -->
+    <!-- ========================================================= -->
+    <section id="systemes" class="tab-content">
+        <div class="card">
+            <h2>Résolution d'un Système Linéaire (n équations, n inconnues)</h2>
+            <p>Choisissez la dimension <code>n</code> (2 à 8) puis saisissez <code>A · X = B</code>. Solutions affichées en vraies fractions LaTeX.</p>
+
+            <div class="controls-3" style="align-items: end;">
+                <div class="input-group">
+                    <label for="sysSize">Dimension n :</label>
+                    <input type="number" id="sysSize" value="3" min="2" max="8" onchange="genererMatriceSysteme()">
+                </div>
+                <div class="input-group"><button class="secondary-btn" onclick="genererMatriceSysteme()">Générer la grille n×n</button></div>
+                <div class="input-group"><button class="secondary-btn" onclick="remplirExempleSysteme()">Charger un exemple</button></div>
+            </div>
+
+            <div id="matrixContainer" class="matrix-wrapper"></div>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="resoudreSystemeN()">Résoudre le système A·X = B</button>
+                <button class="secondary-btn" onclick="viderMatriceSysteme()">Réinitialiser à 0</button>
+            </div>
+            <div id="sysResult" class="result-box" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Équation Différentielle d'Ordre 2 (coefficients fonctions de x — RK4)</h2>
+            <p>Résout numériquement toute EDO linéaire d'ordre 2 même lorsque <code>a(x)</code>, <code>b(x)</code>, <code>c(x)</code> et <code>g(x)</code> sont des fonctions externes.</p>
+
+            <div class="eq-banner" id="odeBannerTex">a(x)·y'' + b(x)·y' + c(x)·y = g(x)</div>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetEDO('var')">(1+x²)y'' + 2x·y' + cos(x)·y = sin(x)</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('damped')">Oscillateur : y'' + 0.4·y' + 4·y = cos(2x)</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('airy')">Airy : y'' - x·y = 0</button>
+                <button class="preset-btn" onclick="chargerPresetEDO('bessel')">Bessel : x²y'' + xy' + (x²-1)y = 0</button>
+            </div>
+
+            <div class="controls-4">
+                <div class="input-group"><label for="odeA">a(x) (de y'') :</label><input type="text" id="odeA" value="1 + 0.2*x^2"></div>
+                <div class="input-group"><label for="odeB">b(x) (de y') :</label><input type="text" id="odeB" value="0.4*x"></div>
+                <div class="input-group"><label for="odeC">c(x) (de y) :</label><input type="text" id="odeC" value="1 + 0.5*cos(x)"></div>
+                <div class="input-group"><label for="odeG">g(x) :</label><input type="text" id="odeG" value="sin(2*x)"></div>
+            </div>
+
+            <div class="controls-3">
+                <div class="input-group"><label for="odeX0">x₀ :</label><input type="number" id="odeX0" value="0" step="any"></div>
+                <div class="input-group"><label for="odeY0">y(x₀) :</label><input type="number" id="odeY0" value="1" step="any"></div>
+                <div class="input-group"><label for="odeDy0">y'(x₀) :</label><input type="number" id="odeDy0" value="0" step="any"></div>
+            </div>
+
+            <div class="controls-2">
+                <div class="input-group"><label for="odeXMin">X min :</label><input type="number" id="odeXMin" value="-2" step="any"></div>
+                <div class="input-group"><label for="odeXMax">X max :</label><input type="number" id="odeXMax" value="10" step="any"></div>
+            </div>
+
+            <label class="checkbox-group"><input type="checkbox" id="odeShowDy" checked><span>Afficher y'(x)</span></label>
+
+            <div class="btn-row">
+                <button class="action-btn" onclick="resoudreEDO2()">Résoudre & Tracer y(x)</button>
+                <button class="secondary-btn" onclick="resetZoomODE()">Réinitialiser Zoom</button>
+            </div>
+            <div id="odeResult" class="result-box" style="display: none;"></div>
+            <div class="chart-container"><canvas id="odeChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 6 : ARITHMÉTIQUE, CONGRUENCES & POLYNÔMES          -->
+    <!-- ========================================================= -->
+    <section id="arithmetique" class="tab-content">
+        <!-- PARTIE 1 : ARITHMÉTIQUE AVANCÉE & DIVISEURS -->
+        <div class="card">
+            <h2>Arithmétique Avancée & Détecteur de Diviseurs</h2>
+            <p>Décomposition en facteurs premiers, liste complète des diviseurs, primalité, algorithme d'Euclide étendu (Bézout) et exponentiation modulaire rapide.</p>
+
+            <div class="controls-2" style="align-items: end;">
+                <div class="input-group">
+                    <label for="arithN">Entier N à analyser (diviseurs & décomposition) :</label>
+                    <input type="number" id="arithN" value="360" min="1" step="1">
+                </div>
+                <div class="input-group">
+                    <button class="action-btn" onclick="analyserEntier()">Analyser N & Lister les diviseurs</button>
+                </div>
+            </div>
+            <div id="arithNResult" class="result-box" style="display:none;"></div>
+
+            <hr style="border:0; border-top:1px solid #273244; margin: 20px 0;">
+
+            <h3 style="color:#60a5fa;">Euclide étendu (PGCD, PPCM, Bézout) & Puissance modulaire</h3>
+            <div class="controls-3">
+                <div class="input-group"><label for="euclA">Entier a :</label><input type="number" id="euclA" value="84" step="1"></div>
+                <div class="input-group"><label for="euclB">Entier b :</label><input type="number" id="euclB" value="30" step="1"></div>
+                <div class="input-group"><label for="modExpK">Exposant k (pour aᵏ mod b) :</label><input type="number" id="modExpK" value="2026" min="0" step="1"></div>
+            </div>
+            <button class="action-btn" onclick="calculerEuclideEtMod()">Calculer PGCD, Bézout & aᵏ mod b</button>
+            <div id="euclResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <!-- PARTIE 2 : DÉTERMINATEUR DE CONGRUENCE f(x) ≡ g(x) [mod n(x)] -->
+        <div class="card">
+            <h2>Déterminateur de Congruence : f(x) ≡ g(x) [mod n(x)]</h2>
+            <p>Trouve les entiers <code>x</code> vérifiant <code>a ≡ b (mod n)</code> où <code>a = f(x)</code>, <code>b = g(x)</code> et le module <code>n = n(x)</code> peuvent être des fonctions de <code>x</code> (ex: <code>x^2</code>, <code>x + 1</code>, <code>5</code>).</p>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetMod('x^2 + 1', '0', '5', -15, 15)">x² + 1 ≡ 0 (mod 5)</button>
+                <button class="preset-btn" onclick="chargerPresetMod('x^3 + 2*x', 'x + 6', 'x^2', -20, 20)">x³ + 2x ≡ x + 6 (mod x²)</button>
+                <button class="preset-btn" onclick="chargerPresetMod('2*x + 3', 'x^2', 'x + 2', -20, 20)">2x + 3 ≡ x² (mod x+2)</button>
+                <button class="preset-btn" onclick="chargerPresetMod('3*x', '1', '7', -20, 20)">3x ≡ 1 (mod 7)</button>
+            </div>
+
+            <div class="controls-3">
+                <div class="input-group"><label for="modA">Expression a = f(x) :</label><input type="text" id="modA" value="x^3 + 2*x"></div>
+                <div class="input-group"><label for="modB">Expression b = g(x) :</label><input type="text" id="modB" value="x + 6"></div>
+                <div class="input-group"><label for="modN">Module n = n(x) :</label><input type="text" id="modN" value="x^2"></div>
+            </div>
+            <div class="controls-2">
+                <div class="input-group"><label for="modXMin">Recherche entier x min :</label><input type="number" id="modXMin" value="-25" step="1"></div>
+                <div class="input-group"><label for="modXMax">Recherche entier x max :</label><input type="number" id="modXMax" value="25" step="1"></div>
+            </div>
+            <button class="action-btn" onclick="resoudreCongruence()">Déterminer les solutions x</button>
+            <div id="modResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <!-- PARTIE 3 : FACTORISATION DE POLYNÔME -->
+        <div class="card">
+            <h2>Factorisation de Polynôme dans ℝ[X] et ℂ[X]</h2>
+            <p>Extrait les racines rationnelles, réelles et complexes d'un polynôme <code>P(x)</code> et affiche sa factorisation complète en vraies fractions et racines.</p>
+
+            <div class="preset-row">
+                <button class="preset-btn" onclick="chargerPresetPoly('x^3 - 6*x^2 + 11*x - 6')">x³ - 6x² + 11x - 6</button>
+                <button class="preset-btn" onclick="chargerPresetPoly('x^4 - 1')">x⁴ - 1</button>
+                <button class="preset-btn" onclick="chargerPresetPoly('2*x^3 - 3*x^2 - 8*x - 3')">2x³ - 3x² - 8x - 3</button>
+                <button class="preset-btn" onclick="chargerPresetPoly('x^3 + 4*x^2 + 6*x + 4')">Bac Info S05 : x³ + 4x² + 6x + 4</button>
+            </div>
+
+            <div class="controls-2" style="align-items: end;">
+                <div class="input-group">
+                    <label for="polyInput">Polynôme P(x) :</label>
+                    <input type="text" id="polyInput" value="x^3 + 4*x^2 + 6*x + 4" placeholder="ex: 2*x^3 - 3*x^2 - 8*x - 3">
+                </div>
+                <div class="input-group">
+                    <button class="action-btn" onclick="factoriserPolynome()">Factoriser P(x) & Trouver les racines</button>
+                </div>
+            </div>
+            <div id="polyResult" class="result-box" style="display:none;"></div>
+        </div>
+
+        <!-- PARTIE 4 : DÉRIVATION SYMBOLIQUE & TANGENTE -->
+        <div class="card">
+            <h2>Dérivation Symbolique, Tangente & Racines</h2>
+            <div class="controls-2">
+                <div class="input-group"><label for="toolFunc">Fonction f(x) :</label><input type="text" id="toolFunc" value="x^3 - 3*x + 2"></div>
+                <div class="input-group"><label for="evalX">Point x₀ :</label><input type="number" id="evalX" value="1" step="any"></div>
+            </div>
+            <button class="action-btn" onclick="calculerOutils()">Analyser f(x) en LaTeX</button>
+            <div id="toolResult" class="result-box" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ONGLET 7 : BAC INFO (TRIMESTRE 01)                        -->
+    <!-- ========================================================= -->
+    <section id="exercices" class="tab-content">
+        <div class="card">
+            <h2 data-i18n="bac_title">Bac Info — Essentiels du Trimestre 01</h2>
+            <p data-i18n="bac_desc">Retrouvez l'ensemble des séries d'exercices et problèmes de synthèse de mathématiques (Fedi Chebel — IPEIN).</p>
+            <div id="pdfList" class="pdf-list"></div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    © 2026 Fedi Chebel — IPEIN.
+</footer>
+
+<script>
+    // =========================================================================
+    // 1. MOTEUR DE RENDU KaTeX (VRAIES FRACTIONS & RACINES)
+    // =========================================================================
+    function kRender(tex, displayMode = false) {
+        try {
+            if (typeof katex !== 'undefined') {
+                return katex.renderToString(String(tex), { throwOnError: false, displayMode });
+            }
+        } catch (e) {}
+        return `<code>${tex}</code>`;
+    }
+
+    function exprToTex(exprStr) {
+        try {
+            return math.parse(exprStr).toTex({ parenthesis: 'auto' });
+        } catch (e) {
+            return exprStr;
+        }
+    }
+
+    function gcdInt(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b) { const t = b; b = a % b; a = t; }
+        return a || 1;
+    }
+
+    // Convertit un nombre flottant en vraie fraction (\frac{p}{q}), multiple de \sqrt{k} ou \pi si exact
+    function numToTex(x, maxDen = 1000, tol = 1e-6) {
+        if (!isFinite(x)) return x > 0 ? '+\\infty' : '-\\infty';
+        if (Math.abs(x) < 1e-9) return '0';
+        const sign = x < 0 ? '-' : '';
+        const ax = Math.abs(x);
+
+        // Entier exact
+        if (Math.abs(ax - Math.round(ax)) < tol) {
+            return sign + String(Math.round(ax));
+        }
+
+        // Fraction rationnelle via fractions continues
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = ax;
+        for (let iter = 0; iter < 20; iter++) {
+            const a = Math.floor(b);
+            const h = a * h1 + h2;
+            const k = a * k1 + k2;
+            if (k > maxDen) break;
+            if (Math.abs(ax - h / k) < tol) {
+                const g = gcdInt(h, k);
+                const num = h / g, den = k / g;
+                return den === 1 ? `${sign}${num}` : `${sign}\\frac{${num}}{${den}}`;
+            }
+            h2 = h1; h1 = h; k2 = k1; k1 = k;
+            const frac = b - a;
+            if (frac < 1e-12) break;
+            b = 1 / frac;
+        }
+
+        // Multiples rationnels de \pi
+        const ratioPi = ax / Math.PI;
+        for (let q = 1; q <= 12; q++) {
+            const p = Math.round(ratioPi * q);
+            if (p > 0 && Math.abs(ax - (p * Math.PI) / q) < 1e-5) {
+                const g = gcdInt(p, q);
+                const np = p / g, nq = q / g;
+                const pStr = np === 1 ? '\\pi' : `${np}\\pi`;
+                return nq === 1 ? `${sign}${pStr}` : `${sign}\\frac{${pStr}}{${nq}}`;
+            }
+        }
+
+        // Racines carrées exactes : (p/q) * \sqrt{r}
+        const sqFree = [2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23, 26, 29, 30];
+        for (const r of sqFree) {
+            const ratio = ax / Math.sqrt(r);
+            for (let q = 1; q <= 12; q++) {
+                const p = Math.round(ratio * q);
+                if (p > 0 && Math.abs(ax - (p * Math.sqrt(r)) / q) < 1e-5) {
+                    const g = gcdInt(p, q);
+                    const np = p / g, nq = q / g;
+                    const numStr = np === 1 ? `\\sqrt{${r}}` : `${np}\\sqrt{${r}}`;
+                    return nq === 1 ? `${sign}${numStr}` : `${sign}\\frac{${numStr}}{${nq}}`;
+                }
+            }
+        }
+
+        // Sinon décimal propre
+        return sign + parseFloat(ax.toFixed(5)).toString();
+    }
+
+    function complexToTex(re, im) {
+        const rZero = Math.abs(re) < 1e-7;
+        const iZero = Math.abs(im) < 1e-7;
+        if (rZero && iZero) return '0';
+        if (iZero) return numToTex(re);
+        const imAbsTex = Math.abs(Math.abs(im) - 1) < 1e-6 ? 'i' : `${numToTex(Math.abs(im))}i`;
+        if (rZero) return im < 0 ? `-${imAbsTex}` : imAbsTex;
+        return `${numToTex(re)} ${im < 0 ? '-' : '+'} ${imAbsTex}`;
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION & TRADUCTION FR / EN
+    // =========================================================================
+    const translations = {
+        fr: {
+            nav_home: "Accueil", nav_grapher: "Grapheur", nav_seq_dl: "Suites & DL",
+            nav_complex: "Complexe", nav_sys_ode: "Systèmes & EDO", nav_arith: "Arithmétique & Algèbre", nav_exercises: "Bac Info",
+            portrait_cap: "« Le temps passe, les constantes demeurent — π, e, φ, ∞ »",
+            home_title: "MathsLab — Plateforme d'Analyse Mathématique",
+            home_desc: "Espace numérique complet dédié à l'analyse, aux suites récurrentes, aux développements limités, aux nombres complexes, aux systèmes linéaires, aux EDO, à l'arithmétique et à la factorisation — avec rendu LaTeX (KaTeX) en vraies fractions et racines.",
+            home_cta: "Ouvrir le Grapheur",
+            graph_title: "Grapheur Multi-fonctions, Variations, Convexité & Export PDF",
+            bac_title: "Bac Info — Essentiels du Trimestre 01",
+            bac_desc: "Retrouvez l'ensemble des séries d'exercices et problèmes de synthèse de mathématiques (Fedi Chebel — IPEIN)."
+        },
+        en: {
+            nav_home: "Home", nav_grapher: "Grapher", nav_seq_dl: "Sequences & Taylor",
+            nav_complex: "Complex", nav_sys_ode: "Systems & ODEs", nav_arith: "Arithmetic & Algebra", nav_exercises: "Bac Info",
+            portrait_cap: "“Time passes, mathematical constants endure — π, e, φ, ∞”",
+            home_title: "MathsLab — Mathematical Analysis Platform",
+            home_desc: "Complete digital workspace for calculus, recurrent sequences, Taylor expansions, complex numbers, linear systems, ODEs, number theory, and polynomial factoring — with crisp LaTeX (KaTeX) fractions and radicals.",
+            home_cta: "Open Grapher",
+            graph_title: "Multi-Function Grapher, Variation Table, Convexity & PDF Export",
+            bac_title: "Bac Info — Term 01 Essentials",
+            bac_desc: "Browse all mathematics exercise series and synthesis problems (Fedi Chebel — IPEIN)."
+        }
+    };
+
+    let currentLang = 'fr';
+    function toggleLanguage() {
+        currentLang = currentLang === 'fr' ? 'en' : 'fr';
+        document.getElementById('langToggle').textContent = currentLang === 'fr' ? 'EN' : 'FR';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[currentLang][key]) el.textContent = translations[currentLang][key];
+        });
+        afficherPDFs();
+    }
+
+    function openTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        const targetTab = document.getElementById(tabId);
+        if (targetTab) targetTab.classList.add('active');
+        if (btnElement) btnElement.classList.add('active');
+        if (tabId === 'complexe') tracerPlanComplexe();
+        if (tabId === 'systemes' && !odeChart) resoudreEDO2();
+        if (tabId === 'suites_dl') {
+            if (!seqChart) tracerSuiteRecurrente();
+            if (!dlChart) calculerDL();
+        }
+    }
+
+    function insertToken(token) {
+        const input = document.getElementById('func');
+        const start = input.selectionStart, end = input.selectionEnd;
+        input.value = input.value.substring(0, start) + token + input.value.substring(end);
+        input.focus();
+        input.selectionStart = input.selectionEnd = start + token.length;
+    }
+
+    // =========================================================================
+    // 3. GRAPHEUR MULTI-FONCTIONS, INTERSECTIONS, VARIATION, CONVEXITÉ & PDF
+    // =========================================================================
+    let myChart = null;
+    let lastGraphMeta = {};
+
+    function resetZoomChart() { if (myChart) myChart.resetZoom(); }
+
+    function simpsonIntegral(f, a, b, n = 1000) {
+        if (n % 2 !== 0) n++;
+        const h = (b - a) / n;
+        let sum = f(a) + f(b);
+        for (let i = 1; i < n; i++) {
+            const y = f(a + i * h);
+            if (!isFinite(y)) return NaN;
+            sum += (i % 2 === 0 ? 2 : 4) * y;
+        }
+        return (h / 3) * sum;
+    }
+
+    function detecterSymetrie(f, xMin, xMax) {
+        const tol = 1e-3, samples = [0.23, 0.57, 1.13, 1.89, 2.41];
+        let isEven = true, isOdd = true;
+        for (let x of samples) {
+            const y1 = f(x), y2 = f(-x);
+            if (!isFinite(y1) || !isFinite(y2)) { isEven = false; isOdd = false; break; }
+            if (Math.abs(y1 - y2) > tol) isEven = false;
+            if (Math.abs(y1 + y2) > tol) isOdd = false;
+        }
+        if (isEven) return `Fonction <b>paire</b> — Axe de symétrie : ${kRender('x = 0')}`;
+        if (isOdd) return `Fonction <b>impaire</b> — Centre de symétrie : ${kRender('(0, 0)')}`;
+        for (let k = xMin; k <= xMax; k += 0.25) {
+            const kc = Math.round(k * 100) / 100;
+            let ok = true;
+            for (let d of [0.3, 0.7, 1.2, 1.9]) {
+                const y1 = f(kc + d), y2 = f(kc - d);
+                if (!isFinite(y1) || !isFinite(y2) || Math.abs(y1 - y2) > tol) { ok = false; break; }
+            }
+            if (ok) return `Axe de symétrie vertical : ${kRender('x = ' + numToTex(kc))}`;
+        }
+        return "Aucune symétrie simple détectée sur cet intervalle.";
+    }
+
+    function findRootsNumeric(fn, xMin, xMax, steps = 900) {
+        const roots = [];
+        const dx = (xMax - xMin) / steps;
+        let prevX = xMin, prevY = fn(prevX);
+        for (let i = 1; i <= steps; i++) {
+            const currX = xMin + i * dx;
+            const currY = fn(currX);
+            if (isFinite(prevY) && isFinite(currY)) {
+                if (Math.abs(currY) < 1e-9) {
+                    roots.push(currX);
+                } else if (prevY * currY < 0 && Math.abs(currY - prevY) < 500) {
+                    let lo = prevX, hi = currX, fLo = prevY;
+                    for (let j = 0; j < 32; j++) {
+                        const mid = 0.5 * (lo + hi);
+                        const fMid = fn(mid);
+                        if (!isFinite(fMid)) break;
+                        if (fLo * fMid <= 0) hi = mid;
+                        else { lo = mid; fLo = fMid; }
+                    }
+                    const r = 0.5 * (lo + hi);
+                    const check = fn(r);
+                    if (isFinite(check) && Math.abs(check) < 1e-2) roots.push(r);
+                }
+            }
+            prevX = currX; prevY = currY;
+        }
+        // Dédoublonnage
+        const uniq = [];
+        for (const r of roots) {
+            if (!uniq.some(u => Math.abs(u - r) < 1e-3)) uniq.push(r);
+        }
+        return uniq;
+    }
+
+    function buildVariationTable(f, df, xMin, xMax) {
+        const container = document.getElementById('variationContainer');
+        const crit = findRootsNumeric(df, xMin + 1e-4, xMax - 1e-4, 800);
+        const pts = [xMin, ...crit, xMax];
+
+        let rowX = `<th>${kRender('x')}</th>`;
+        let rowSign = `<th>${kRender("f'(x)")}</th>`;
+        let rowVar = `<th>${kRender('f(x)')}</th>`;
+
+        for (let i = 0; i < pts.length; i++) {
+            const x = pts[i];
+            const fx = f(x);
+            rowX += `<td>${kRender(numToTex(x))}</td>`;
+            if (i === 0 || i === pts.length - 1) {
+                rowSign += `<td></td>`;
+            } else {
+                rowSign += `<td class="sign-zero">${kRender('0')}</td>`;
+            }
+            rowVar += `<td>${isFinite(fx) ? kRender(numToTex(fx)) : kRender('\\text{N.D.}')}</td>`;
+
+            if (i < pts.length - 1) {
+                const mid = 0.5 * (pts[i] + pts[i + 1]);
+                const dMid = df(mid);
+                const isPos = isFinite(dMid) && dMid > 0;
+                const isNeg = isFinite(dMid) && dMid < 0;
+                rowX += `<td></td>`;
+                rowSign += `<td class="${isPos ? 'sign-pos' : isNeg ? 'sign-neg' : ''}">${isPos ? '+' : isNeg ? '−' : '0'}</td>`;
+                rowVar += `<td>${isPos ? '<span class="arrow-up">↗</span>' : isNeg ? '<span class="arrow-down">↘</span>' : '→'}</td>`;
+            }
+        }
+
+        container.style.display = 'block';
+        container.innerHTML = `
+            <div class="var-table-title">Tableau de variations de ${kRender('f')} sur ${kRender(`[${numToTex(xMin)},\\, ${numToTex(xMax)}]`)}</div>
+            <table class="math-table">
+                <tr>${rowX}</tr>
+                <tr>${rowSign}</tr>
+                <tr>${rowVar}</tr>
+            </table>
+        `;
+    }
+
+    function buildConvexityTable(f, d2f, d2Str, xMin, xMax) {
+        const container = document.getElementById('convexityContainer');
+        const rawInfl = findRootsNumeric(d2f, xMin + 1e-4, xMax - 1e-4, 800);
+        // Garder uniquement les vrais points d'inflexion (changement de signe de f'')
+        const infl = rawInfl.filter(x => {
+            const left = d2f(x - 1e-3), right = d2f(x + 1e-3);
+            return isFinite(left) && isFinite(right) && left * right < 0;
+        });
+
+        const pts = [xMin, ...infl, xMax];
+        let rowX = `<th>${kRender('x')}</th>`;
+        let rowSign = `<th>${kRender("f''(x)")}</th>`;
+        let rowConv = `<th>Convexité</th>`;
+
+        for (let i = 0; i < pts.length; i++) {
+            const x = pts[i];
+            rowX += `<td>${kRender(numToTex(x))}</td>`;
+            if (i === 0 || i === pts.length - 1) {
+                rowSign += `<td></td>`;
+                rowConv += `<td></td>`;
+            } else {
+                rowSign += `<td class="sign-zero">${kRender('0')}</td>`;
+                rowConv += `<td style="color:#facc15;font-size:0.8rem;">Inflexion</td>`;
+            }
+
+            if (i < pts.length - 1) {
+                const mid = 0.5 * (pts[i] + pts[i + 1]);
+                const val = d2f(mid);
+                rowX += `<td></td>`;
+                if (isFinite(val) && val > 1e-7) {
+                    rowSign += `<td class="sign-pos">+</td>`;
+                    rowConv += `<td class="conv-cup">Convexe ∪</td>`;
+                } else if (isFinite(val) && val < -1e-7) {
+                    rowSign += `<td class="sign-neg">−</td>`;
+                    rowConv += `<td class="conv-cap">Concave ∩</td>`;
+                } else {
+                    rowSign += `<td>0</td>`;
+                    rowConv += `<td>Linéaire</td>`;
+                }
+            }
+        }
+
+        const inflHtml = infl.length === 0
+            ? `<div style="margin-top:8px;font-size:0.86rem;color:#94a3b8;">Aucun point d'inflexion détecté sur cet intervalle.</div>`
+            : `<div style="margin-top:8px;font-size:0.88rem;"><b>Point(s) d'inflexion :</b> ${infl.map(x => kRender(`I\\left(${numToTex(x)},\\, ${numToTex(f(x))}\\right)`)).join(' , ')}</div>`;
+
+        container.style.display = 'block';
+        container.innerHTML = `
+            <div class="var-table-title">Étude de la Convexité — ${kRender(`f''(x) = ${exprToTex(d2Str)}`)}</div>
+            <table class="math-table">
+                <tr>${rowX}</tr>
+                <tr>${rowSign}</tr>
+                <tr>${rowConv}</tr>
+            </table>
+            ${inflHtml}
+        `;
+    }
+
+    function calculerEtTracer() {
+        const fStr = document.getElementById('func').value.trim();
+        const gStr = document.getElementById('funcG').value.trim();
+        const hStr = document.getElementById('funcH').value.trim();
+        const a = parseFloat(document.getElementById('minA').value);
+        const b = parseFloat(document.getElementById('maxB').value);
+        const viewXMin = parseFloat(document.getElementById('viewXMin').value);
+        const viewXMax = parseFloat(document.getElementById('viewXMax').value);
+        const viewYMin = parseFloat(document.getElementById('viewYMin').value);
+        const viewYMax = parseFloat(document.getElementById('viewYMax').value);
+        const showDeriv = document.getElementById('showDerivative').checked;
+        const showD2 = document.getElementById('showSecondDeriv').checked;
+        const showArea = document.getElementById('showIntegralArea').checked;
+        const resultDiv = document.getElementById('result');
+
+        if (!fStr || isNaN(viewXMin) || isNaN(viewXMax) || viewXMin >= viewXMax) {
+            resultDiv.className = "result-box error";
+            resultDiv.innerHTML = "Veuillez entrer une fonction f(x) et un repère valides (X min < X max).";
+            return;
+        }
+
+        let f, df, d2f, derivStr = "", d2Str = "";
+        try {
+            const cF = math.compile(fStr);
+            f = (x) => { try { const v = cF.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch { return NaN; } };
+            f((viewXMin + viewXMax) / 2);
+
+            try {
+                const d1Node = math.simplify(math.derivative(fStr, 'x'));
+                derivStr = d1Node.toString();
+                const cD1 = d1Node.compile();
+                df = (x) => { try { const v = cD1.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch { return NaN; } };
+
+                const d2Node = math.simplify(math.derivative(d1Node, 'x'));
+                d2Str = d2Node.toString();
+                const cD2 = d2Node.compile();
+                d2f = (x) => { try { const v = cD2.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch { return NaN; } };
+            } catch {
+                derivStr = "\\text{numérique}";
+                d2Str = "\\text{numérique}";
+                df = (x) => (f(x + 1e-5) - f(x - 1e-5)) / 2e-5;
+                d2f = (x) => (f(x + 1e-4) - 2 * f(x) + f(x - 1e-4)) / 1e-8;
+            }
+        } catch (err) {
+            resultDiv.className = "result-box error";
+            resultDiv.innerHTML = "Erreur dans la syntaxe de f(x) : " + err.message;
+            return;
+        }
+
+        // Fonctions secondaires g(x) et h(x)
+        const extraFuncs = [];
+        [{ name: 'g', str: gStr, color: '#34d399' }, { name: 'h', str: hStr, color: '#c084fc' }].forEach(item => {
+            if (item.str) {
+                try {
+                    const c = math.compile(item.str);
+                    extraFuncs.push({
+                        name: item.name,
+                        str: item.str,
+                        color: item.color,
+                        fn: (x) => { try { const v = c.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch { return NaN; } }
+                    });
+                } catch {}
+            }
+        });
+
+        // Calcul des intersections entre toutes les fonctions actives
+        const allFuncs = [{ name: 'f', str: fStr, fn: f }, ...extraFuncs];
+        const intersections = [];
+        for (let i = 0; i < allFuncs.length; i++) {
+            for (let j = i + 1; j < allFuncs.length; j++) {
+                const A = allFuncs[i], B = allFuncs[j];
+                const xs = findRootsNumeric((x) => A.fn(x) - B.fn(x), viewXMin, viewXMax, 900);
+                xs.forEach(x => {
+                    const y = A.fn(x);
+                    if (isFinite(y)) intersections.push({ pair: `${A.name} \\cap ${B.name}`, x, y });
+                });
+            }
+        }
+
+        const integralVal = (!isNaN(a) && !isNaN(b)) ? simpsonIntegral(f, a, b, 1000) : NaN;
+        const symMsg = detecterSymetrie(f, viewXMin, viewXMax);
+
+        let interHtml = "";
+        if (extraFuncs.length > 0) {
+            if (intersections.length === 0) {
+                interHtml = `<br><b>Intersections :</b> Aucune intersection détectée sur [${viewXMin}, ${viewXMax}].`;
+            } else {
+                interHtml = `<br><b>Intersections :</b> ` + intersections.map(p =>
+                    kRender(`${p.pair}: \\left(${numToTex(p.x)},\\, ${numToTex(p.y)}\\right)`)
+                ).join(' &nbsp;•&nbsp; ');
+            }
+        }
+
+        resultDiv.className = "result-box";
+        resultDiv.innerHTML =
+            (isNaN(integralVal)
+                ? `Intégrale non définie ou divergente sur [${a}, ${b}].`
+                : `<b>Intégrale :</b> ${kRender(`\\int_{${numToTex(a)}}^{${numToTex(b)}} \\left(${exprToTex(fStr)}\\right)\\,dx \\approx ${numToTex(integralVal)}`)}`)
+            + `<br><b>Dérivées :</b> ${kRender(`f'(x) = ${exprToTex(derivStr)}`)} &nbsp;|&nbsp; ${kRender(`f''(x) = ${exprToTex(d2Str)}`)}`
+            + `<br><b>Symétrie :</b> ${symMsg}`
+            + interHtml;
+
+        // Sauvegarde pour l'export PDF
+        lastGraphMeta = { fStr, gStr, hStr, derivStr, d2Str, a, b, integralVal, intersections };
+
+        // Échantillonnage des courbes
+        const steps = 420, dx = (viewXMax - viewXMin) / steps;
+        const curveData = [], areaData = [], derivData = [], d2Data = [];
+        const minX = Math.min(a, b), maxX = Math.max(a, b);
+
+        for (let i = 0; i <= steps; i++) {
+            const x = viewXMin + i * dx;
+            const y = f(x), dy = df(x), d2y = d2f(x);
+            curveData.push({ x, y: (isFinite(y) && Math.abs(y) < 1e4) ? y : null });
+            derivData.push({ x, y: (isFinite(dy) && Math.abs(dy) < 1e4) ? dy : null });
+            d2Data.push({ x, y: (isFinite(d2y) && Math.abs(d2y) < 1e4) ? d2y : null });
+            if (showArea && x >= minX && x <= maxX && isFinite(y) && Math.abs(y) < 1e4) {
+                areaData.push({ x, y });
+            }
+        }
+
+        const datasets = [
+            { label: `f(x) = ${fStr}`, data: curveData, borderColor: '#f8fafc', borderWidth: 2.5, pointRadius: 0, fill: false, showLine: true, spanGaps: false }
+        ];
+        if (showArea && areaData.length > 0) {
+            datasets.push({ label: `Aire [${a}, ${b}]`, data: areaData, borderColor: 'rgba(59,130,246,0.8)', backgroundColor: 'rgba(29,78,216,0.32)', borderWidth: 1, pointRadius: 0, fill: 'origin', showLine: true });
+        }
+        if (showDeriv) {
+            datasets.push({ label: `f'(x)`, data: derivData, borderColor: '#60a5fa', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0, fill: false, showLine: true, spanGaps: false });
+        }
+        if (showD2) {
+            datasets.push({ label: `f''(x)`, data: d2Data, borderColor: '#f472b6', borderDash: [3, 4], borderWidth: 1.6, pointRadius: 0, fill: false, showLine: true, spanGaps: false });
+        }
+
+        extraFuncs.forEach(ef => {
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+                const x = viewXMin + i * dx;
+                const y = ef.fn(x);
+                pts.push({ x, y: (isFinite(y) && Math.abs(y) < 1e4) ? y : null });
+            }
+            datasets.push({ label: `${ef.name}(x) = ${ef.str}`, data: pts, borderColor: ef.color, borderWidth: 2.2, pointRadius: 0, fill: false, showLine: true, spanGaps: false });
+        });
+
+        if (intersections.length > 0) {
+            datasets.push({
+                label: 'Intersections',
+                data: intersections.map(p => ({ x: p.x, y: p.y })),
+                backgroundColor: '#facc15',
+                borderColor: '#0a0a0c',
+                borderWidth: 1.5,
+                pointRadius: 6,
+                pointStyle: 'rectRot',
+                showLine: false
+            });
+        }
+
+        const ctx = document.getElementById('myChart').getContext('2d');
+        if (myChart) myChart.destroy();
+        myChart = new Chart(ctx, {
+            type: 'scatter',
+            data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', min: viewXMin, max: viewXMax, title: { display: true, text: 'x', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', min: viewYMin, max: viewYMax, title: { display: true, text: 'y', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+
+        // Tableaux de variation & convexité
+        buildVariationTable(f, df, viewXMin, viewXMax);
+        buildConvexityTable(f, d2f, d2Str, viewXMin, viewXMax);
+    }
+
+    function exporterGraphePDF() {
+        if (!window.jspdf || !myChart) {
+            alert("Veuillez d'abord tracer un graphe.");
+            return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+        // En-tête académique
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, 297, 26, 'F');
+        doc.setTextColor(248, 250, 252);
+        doc.setFontSize(16);
+        doc.text("MathsLab | Fedi Chebel - IPEIN", 14, 12);
+        doc.setFontSize(10);
+        doc.setTextColor(147, 197, 253);
+        doc.text("Rapport graphique : Etude de fonction, Variations & Convexite", 14, 20);
+
+        // Informations mathématiques
+        doc.setTextColor(20, 20, 30);
+        doc.setFontSize(11);
+        const m = lastGraphMeta;
+        let yPos = 35;
+        doc.text(`f(x) = ${m.fStr || ''}`, 14, yPos);
+        if (m.gStr) doc.text(`g(x) = ${m.gStr}`, 120, yPos);
+        if (m.hStr) doc.text(`h(x) = ${m.hStr}`, 210, yPos);
+        yPos += 7;
+        doc.setFontSize(10);
+        doc.text(`f'(x) = ${m.derivStr || ''}   |   f''(x) = ${m.d2Str || ''}`, 14, yPos);
+        yPos += 6;
+        if (isFinite(m.integralVal)) {
+            doc.text(`Integrale sur [${m.a}, ${m.b}] = ${m.integralVal.toFixed(6)}`, 14, yPos);
+            yPos += 6;
+        }
+        if (m.intersections && m.intersections.length > 0) {
+            const ptsStr = m.intersections.map(p => `(${p.x.toFixed(3)}, ${p.y.toFixed(3)})`).join(', ');
+            doc.text(`Intersections : ${ptsStr}`, 14, yPos);
+            yPos += 6;
+        }
+
+        // Capture du canvas sur fond sombre
+        const canvas = document.getElementById('myChart');
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.fillStyle = '#0b0f19';
+        tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+        tCtx.drawImage(canvas, 0, 0);
+        const imgData = tempCanvas.toDataURL('image/png', 1.0);
+
+        doc.addImage(imgData, 'PNG', 14, yPos + 2, 269, 138);
+        doc.setFontSize(8);
+        doc.setTextColor(120, 120, 120);
+        doc.text("Genere par MathsLab — Fedi Chebel (IPEIN)", 14, 204);
+        doc.save("MathsLab_Graphe.pdf");
+    }
+
+    // =========================================================================
+    // 4. SUITES RÉCURRENTES (ESCARGOT) & DÉVELOPPEMENTS LIMITÉS (TAYLOR)
+    // =========================================================================
+    let seqChart = null;
+    function resetZoomSeq() { if (seqChart) seqChart.resetZoom(); }
+
+    function chargerPresetSuite(type) {
+        if (type === 'bac4') {
+            document.getElementById('seqFunc').value = '(4*x + 2) / (x + 3)';
+            document.getElementById('seqU0').value = '0';
+            document.getElementById('seqN').value = '12';
+            document.getElementById('seqBounds').value = '-0.5, 3';
+        } else if (type === 'bac5') {
+            document.getElementById('seqFunc').value = '4*x / (x + 2)';
+            document.getElementById('seqU0').value = '1';
+            document.getElementById('seqN').value = '12';
+            document.getElementById('seqBounds').value = '0, 3';
+        } else if (type === 'cos') {
+            document.getElementById('seqFunc').value = 'cos(x)';
+            document.getElementById('seqU0').value = '0.2';
+            document.getElementById('seqN').value = '18';
+            document.getElementById('seqBounds').value = '-0.2, 1.3';
+        } else if (type === 'logi') {
+            document.getElementById('seqFunc').value = '2.8*x*(1 - x)';
+            document.getElementById('seqU0').value = '0.15';
+            document.getElementById('seqN').value = '20';
+            document.getElementById('seqBounds').value = '0, 1';
+        }
+        tracerSuiteRecurrente();
+    }
+
+    function tracerSuiteRecurrente() {
+        const fStr = document.getElementById('seqFunc').value.trim();
+        const u0 = parseFloat(document.getElementById('seqU0').value);
+        const N = Math.min(60, Math.max(2, parseInt(document.getElementById('seqN').value, 10) || 12));
+        const boundsParts = document.getElementById('seqBounds').value.split(',');
+        const xMin = parseFloat(boundsParts[0]);
+        const xMax = parseFloat(boundsParts[1]);
+        const resDiv = document.getElementById('seqResult');
+        resDiv.style.display = 'block';
+
+        if (isNaN(u0) || isNaN(xMin) || isNaN(xMax) || xMin >= xMax) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Paramètres invalides (vérifiez u₀ et la fenêtre Xmin, Xmax).";
+            return;
+        }
+
+        let fn;
+        try {
+            const c = math.compile(fStr);
+            fn = (x) => { const v = c.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; };
+            fn(u0);
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans f(x) : " + err.message;
+            return;
+        }
+
+        // Calcul des termes u_n
+        const terms = [u0];
+        let diverged = false;
+        for (let i = 0; i < N; i++) {
+            const next = fn(terms[i]);
+            if (!isFinite(next) || Math.abs(next) > 1e6) { diverged = true; break; }
+            terms.push(next);
+        }
+
+        // Analyse de monotonie et limite
+        let inc = true, dec = true;
+        for (let i = 1; i < terms.length; i++) {
+            if (terms[i] < terms[i - 1] - 1e-9) inc = false;
+            if (terms[i] > terms[i - 1] + 1e-9) dec = false;
+        }
+        const mono = inc ? "Croissante" : dec ? "Décroissante" : "Non monotone (oscillante)";
+        const last = terms[terms.length - 1];
+        const prev = terms[terms.length - 2];
+        const convMsg = (!diverged && Math.abs(last - prev) < 1e-3)
+            ? `Convergence numérique vers ${kRender(`\\ell \\approx ${numToTex(last)}`)}`
+            : (diverged ? "Divergence détectée." : `Dernier terme calculé : ${kRender(`u_{${terms.length - 1}} \\approx ${numToTex(last)}`)}`);
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML =
+            `<b>Relation :</b> ${kRender(`u_{n+1} = ${exprToTex(fStr)}, \\quad u_0 = ${numToTex(u0)}`)}<br>`
+            + `<b>Monotonie :</b> ${mono} &nbsp;|&nbsp; <b>Comportement :</b> ${convMsg}`;
+
+        // Construction du chemin en escargot (cobweb)
+        const cobweb = [{ x: terms[0], y: 0 }];
+        for (let i = 0; i < terms.length - 1; i++) {
+            cobweb.push({ x: terms[i], y: terms[i + 1] });
+            cobweb.push({ x: terms[i + 1], y: terms[i + 1] });
+        }
+
+        const curvePts = [], diagPts = [{ x: xMin, y: xMin }, { x: xMax, y: xMax }];
+        const steps = 250, dx = (xMax - xMin) / steps;
+        for (let i = 0; i <= steps; i++) {
+            const x = xMin + i * dx;
+            const y = fn(x);
+            curvePts.push({ x, y: (isFinite(y) && Math.abs(y) < 1e4) ? y : null });
+        }
+
+        const ctx = document.getElementById('seqChart').getContext('2d');
+        if (seqChart) seqChart.destroy();
+        seqChart = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    { label: `y = f(x)`, data: curvePts, borderColor: '#f8fafc', borderWidth: 2.4, pointRadius: 0, showLine: true, spanGaps: false },
+                    { label: `y = x`, data: diagPts, borderColor: '#64748b', borderDash: [6, 4], borderWidth: 1.6, pointRadius: 0, showLine: true },
+                    { label: `Escargot (uₙ)`, data: cobweb, borderColor: '#38bdf8', borderWidth: 1.8, pointRadius: 2.5, pointBackgroundColor: '#facc15', showLine: true }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', min: xMin, max: xMax, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', min: xMin, max: xMax, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+
+        // Tableau des termes
+        const tWrap = document.getElementById('seqTableWrap');
+        tWrap.style.display = 'block';
+        tWrap.innerHTML = `<table class="seq-table"><thead><tr><th>n</th><th>uₙ (exact / fraction)</th><th>Valeur décimale</th></tr></thead><tbody>`
+            + terms.map((v, idx) => `<tr><td>${idx}</td><td>${kRender(numToTex(v))}</td><td>${v.toFixed(6)}</td></tr>`).join('')
+            + `</tbody></table>`;
+    }
+
+    // ---- DÉVELOPPEMENTS LIMITÉS ----
+    let dlChart = null;
+    function chargerPresetDL(f, x0, order) {
+        document.getElementById('dlFunc').value = f;
+        document.getElementById('dlX0').value = x0;
+        document.getElementById('dlOrder').value = order;
+        calculerDL();
+    }
+
+    function calculerDL() {
+        const fStr = document.getElementById('dlFunc').value.trim();
+        const x0 = parseFloat(document.getElementById('dlX0').value);
+        const n = Math.min(9, Math.max(1, parseInt(document.getElementById('dlOrder').value, 10) || 5));
+        const resDiv = document.getElementById('dlResult');
+        resDiv.style.display = 'block';
+
+        if (!fStr || isNaN(x0)) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez saisir une fonction et un point x₀ valides.";
+            return;
+        }
+
+        let f;
+        const coeffs = []; // a_k = f^(k)(x0) / k!
+        try {
+            const cF = math.compile(fStr);
+            f = (x) => { try { const v = cF.evaluate({ x }); return (typeof v === 'number' && isFinite(v)) ? v : NaN; } catch { return NaN; } };
+            let curNode = math.parse(fStr);
+            let fact = 1;
+            for (let k = 0; k <= n; k++) {
+                if (k > 0) {
+                    fact *= k;
+                    curNode = math.derivative(curNode, 'x');
+                }
+                const val = curNode.compile().evaluate({ x: x0 });
+                if (typeof val !== 'number' || !isFinite(val)) {
+                    throw new Error(`La dérivée d'ordre ${k} n'est pas définie en x₀ = ${x0}.`);
+                }
+                coeffs.push(val / fact);
+            }
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Impossible de calculer le DL : " + err.message;
+            return;
+        }
+
+        // Construction du LaTeX du DL
+        const varTex = Math.abs(x0) < 1e-9 ? 'x' : (x0 > 0 ? `(x - ${numToTex(x0)})` : `(x + ${numToTex(-x0)})`);
+        const termsTex = [];
+        for (let k = 0; k <= n; k++) {
+            const c = coeffs[k];
+            if (Math.abs(c) < 1e-9) continue;
+            const sign = c < 0 ? ' - ' : (termsTex.length > 0 ? ' + ' : '');
+            const ac = Math.abs(c);
+            const cTex = numToTex(ac);
+            if (k === 0) {
+                termsTex.push(`${sign}${cTex}`);
+            } else {
+                const powTex = k === 1 ? varTex : `${varTex}^{${k}}`;
+                const coefShow = (Math.abs(ac - 1) < 1e-7) ? '' : `${cTex}\\,`;
+                termsTex.push(`${sign}${coefShow}${powTex}`);
+            }
+        }
+        const polyTex = termsTex.length > 0 ? termsTex.join('') : '0';
+        const oTex = `o\\left(${n === 1 ? varTex : `${varTex}^{${n}}`}\\right)`;
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML = `<b>Développement limité à l'ordre ${n} en ${kRender(`x_0 = ${numToTex(x0)}`)} :</b>`
+            + kRender(`f(x) = ${polyTex} + ${oTex}`, true);
+
+        // Tracé comparatif f(x) vs T_n(x)
+        const xMin = x0 - 3.5, xMax = x0 + 3.5, steps = 300, dx = (xMax - xMin) / steps;
+        const fPts = [], tPts = [];
+        for (let i = 0; i <= steps; i++) {
+            const x = xMin + i * dx;
+            const y = f(x);
+            let ty = 0, p = 1;
+            for (let k = 0; k <= n; k++) { ty += coeffs[k] * p; p *= (x - x0); }
+            fPts.push({ x, y: (isFinite(y) && Math.abs(y) < 50) ? y : null });
+            tPts.push({ x, y: (isFinite(ty) && Math.abs(ty) < 50) ? ty : null });
+        }
+
+        const ctx = document.getElementById('dlChart').getContext('2d');
+        if (dlChart) dlChart.destroy();
+        dlChart = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    { label: `f(x) = ${fStr}`, data: fPts, borderColor: '#f8fafc', borderWidth: 2.4, pointRadius: 0, showLine: true, spanGaps: false },
+                    { label: `Polynôme de Taylor T_${n}(x)`, data: tPts, borderColor: '#facc15', borderDash: [6, 4], borderWidth: 2.2, pointRadius: 0, showLine: true, spanGaps: false },
+                    { label: `Point (x₀, f(x₀))`, data: [{ x: x0, y: f(x0) }], backgroundColor: '#60a5fa', pointRadius: 6, showLine: false }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#cbd5e1' } },
+                    zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, mode: 'xy' } }
+                },
+                scales: {
+                    x: { type: 'linear', min: xMin, max: xMax, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // =========================================================================
+    // 5. PLAN COMPLEXE (AVEC RENDU KaTeX)
+    // =========================================================================
+    let complexPoints = [{ x: 2, y: 1 }, { x: 1, y: 3 }, { x: 3, y: 2 }];
+    let transformedPoints = [], equationRoots = [], complexShapes = [], complexChart = null;
+
+    function resetZoomComplex() { if (complexChart) complexChart.resetZoom(); }
+    function ajouterPointComplexe() {
+        const re = parseFloat(document.getElementById('cplxRe').value);
+        const im = parseFloat(document.getElementById('cplxIm').value);
+        if (!isNaN(re) && !isNaN(im)) { complexPoints.push({ x: re, y: im }); tracerPlanComplexe(); }
+    }
+    function viderPlanComplexe() {
+        complexPoints = []; transformedPoints = []; equationRoots = []; complexShapes = [];
+        document.getElementById('cplxResult').style.display = 'none';
+        document.getElementById('eqResult').style.display = 'none';
+        tracerPlanComplexe();
+    }
+    function appliquerSimilitude() {
+        const resDiv = document.getElementById('cplxResult');
+        resDiv.style.display = 'block';
+        try {
+            const type = document.getElementById('simType').value;
+            const a = math.complex(document.getElementById('simA').value);
+            const b = math.complex(document.getElementById('simB').value);
+            transformedPoints = complexPoints.map(p => {
+                const z = type === 'indirect' ? math.complex(p.x, -p.y) : math.complex(p.x, p.y);
+                const zp = math.add(math.multiply(a, z), b);
+                return { x: zp.re, y: zp.im };
+            });
+            const modA = Math.hypot(a.re, a.im);
+            const argA = Math.atan2(a.im, a.re) * (180 / Math.PI);
+            let nature = type === 'indirect' ? "Similitude indirecte" : "Similitude directe";
+            if (type === 'direct') {
+                if (Math.abs(a.re - 1) < 1e-6 && Math.abs(a.im) < 1e-6) nature = "Translation";
+                else if (Math.abs(a.im) < 1e-6) nature = "Homothétie";
+                else if (Math.abs(modA - 1) < 1e-6) nature = "Rotation";
+            } else if (Math.abs(modA - 1) < 1e-6) nature = "Symétrie axiale / glissée";
+
+            resDiv.className = "result-box";
+            resDiv.innerHTML = `<b>Transformation :</b> ${nature} (${kRender(type === 'indirect' ? "z' = a\\bar{z} + b" : "z' = az + b")})<br>`
+                + `Rapport : ${kRender(`|a| = ${numToTex(modA)}`)} &nbsp;|&nbsp; Angle : ${kRender(`\\arg(a) \\equiv ${numToTex(argA)}^\\circ`)}`;
+            tracerPlanComplexe();
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans les nombres complexes : " + err.message;
+        }
+    }
+    function toggleShapeInputs() {
+        const type = document.getElementById('shapeType').value;
+        const lblP1 = document.getElementById('lblP1'), lblP2 = document.getElementById('lblP2');
+        const arcGroup = document.getElementById('arcAnglesGroup');
+        if (type === 'line') {
+            lblP1.textContent = "Point z₁ :"; lblP2.textContent = "Point z₂ :";
+            document.getElementById('shapeP1').value = "-2 - i"; document.getElementById('shapeP2').value = "3 + 2i";
+            arcGroup.style.display = 'none';
+        } else {
+            lblP1.textContent = "Centre z₀ :"; lblP2.textContent = "Rayon R :";
+            document.getElementById('shapeP1').value = "0"; document.getElementById('shapeP2').value = "3";
+            arcGroup.style.display = type === 'arc' ? 'flex' : 'none';
+        }
+    }
+    function ajouterFigureComplexe() {
+        const type = document.getElementById('shapeType').value;
+        const p1Val = document.getElementById('shapeP1').value, p2Val = document.getElementById('shapeP2').value;
+        try {
+            if (type === 'circle' || type === 'arc') {
+                const center = math.complex(p1Val), r = parseFloat(p2Val);
+                if (isNaN(r) || r <= 0) return;
+                let startDeg = 0, endDeg = 360;
+                if (type === 'arc') {
+                    const parts = document.getElementById('arcAngles').value.split(',');
+                    startDeg = parseFloat(parts[0]) || 0; endDeg = parseFloat(parts[1]) || 90;
+                }
+                const pts = [];
+                for (let i = 0; i <= 120; i++) {
+                    const rad = (startDeg + (endDeg - startDeg) * (i / 120)) * Math.PI / 180;
+                    pts.push({ x: center.re + r * Math.cos(rad), y: center.im + r * Math.sin(rad) });
+                }
+                complexShapes.push({ label: type === 'circle' ? `Cercle (${p1Val}, R=${r})` : `Arc (${startDeg}°→${endDeg}°)`, data: pts, color: type === 'circle' ? '#38bdf8' : '#a78bfa' });
+            } else {
+                const z1 = math.complex(p1Val), z2 = math.complex(p2Val);
+                complexShapes.push({ label: `Segment [${p1Val}, ${p2Val}]`, data: [{ x: z1.re, y: z1.im }, { x: z2.re, y: z2.im }], color: '#34d399' });
+            }
+            tracerPlanComplexe();
+        } catch (err) { alert("Erreur : " + err.message); }
+    }
+    function resoudreEquationComplexe() {
+        const resDiv = document.getElementById('eqResult');
+        resDiv.style.display = 'block';
+        try {
+            const a = math.complex(document.getElementById('eqA').value);
+            const b = math.complex(document.getElementById('eqB').value);
+            const c = math.complex(document.getElementById('eqC').value);
+            equationRoots = [];
+            let html = "";
+            if (math.abs(a) < 1e-9) {
+                if (math.abs(b) < 1e-9) html = "Équation dégénérée.";
+                else {
+                    const z = math.divide(math.unaryMinus(c), b);
+                    equationRoots.push({ x: z.re, y: z.im });
+                    html = `<b>Solution unique :</b> ${kRender(`z = ${complexToTex(z.re, z.im)}`)}`;
+                }
+            } else {
+                const delta = math.subtract(math.multiply(b, b), math.multiply(4, math.multiply(a, c)));
+                const sqrtD = math.sqrt(delta);
+                const z1 = math.divide(math.subtract(math.unaryMinus(b), sqrtD), math.multiply(2, a));
+                const z2 = math.divide(math.add(math.unaryMinus(b), sqrtD), math.multiply(2, a));
+                equationRoots.push({ x: z1.re, y: z1.im }, { x: z2.re, y: z2.im });
+                html = `<b>Discriminant :</b> ${kRender(`\\Delta = ${complexToTex(delta.re, delta.im)}`)} &nbsp;|&nbsp; ${kRender(`\\delta = \\pm\\left(${complexToTex(sqrtD.re, sqrtD.im)}\\right)`)}<br>`
+                     + `<b>Racines :</b> ${kRender(`z_1 = ${complexToTex(z1.re, z1.im)}`)} &nbsp;,&nbsp; ${kRender(`z_2 = ${complexToTex(z2.re, z2.im)}`)}`;
+            }
+            resDiv.className = "result-box";
+            resDiv.innerHTML = html;
+            tracerPlanComplexe();
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur dans les coefficients : " + err.message;
+        }
+    }
+    function tracerPlanComplexe() {
+        const ctx = document.getElementById('complexChart').getContext('2d');
+        if (complexChart) complexChart.destroy();
+        const datasets = [{ label: 'Points M(z)', data: complexPoints, backgroundColor: '#f8fafc', borderColor: '#f8fafc', pointRadius: 6 }];
+        if (transformedPoints.length > 0) datasets.push({ label: "Images M'(z')", data: transformedPoints, backgroundColor: '#60a5fa', borderColor: '#60a5fa', pointRadius: 6 });
+        if (equationRoots.length > 0) datasets.push({ label: "Racines", data: equationRoots, backgroundColor: '#f59e0b', borderColor: '#f59e0b', pointRadius: 7, pointStyle: 'triangle' });
+        complexShapes.forEach(s => datasets.push({ label: s.label, data: s.data, borderColor: s.color, borderWidth: 2, pointRadius: 0, showLine: true }));
+        complexChart = new Chart(ctx, {
+            type: 'scatter', data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1' } }, zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, mode: 'xy' } } },
+                scales: {
+                    x: { type: 'linear', min: -6, max: 6, title: { display: true, text: 'Re(z)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', min: -6, max: 6, title: { display: true, text: 'Im(z)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // =========================================================================
+    // 6. SYSTÈMES LINÉAIRES n×n & EDO ORDRE 2 (RK4) — RENDU KaTeX
+    // =========================================================================
+    function genererMatriceSysteme(preset = null) {
+        let n = Math.min(8, Math.max(2, parseInt(document.getElementById('sysSize').value, 10) || 3));
+        document.getElementById('sysSize').value = n;
+        let html = '';
+        for (let i = 0; i < n; i++) {
+            html += `<div class="matrix-row">`;
+            for (let j = 0; j < n; j++) {
+                let val = (i === j) ? 1 : 0;
+                if (preset && preset.A && preset.A[i] && preset.A[i][j] !== undefined) val = preset.A[i][j];
+                html += `<div class="matrix-cell"><input type="number" step="any" id="matA_${i}_${j}" value="${val}"><span class="matrix-var">x<sub>${j + 1}</sub></span>${j < n - 1 ? '<span style="color:#94a3b8;">+</span>' : ''}</div>`;
+            }
+            let bVal = (preset && preset.B && preset.B[i] !== undefined) ? preset.B[i] : (i + 1);
+            html += `<span class="matrix-eq">=</span><div class="matrix-cell"><input type="number" step="any" id="matB_${i}" value="${bVal}" style="border-color:#1d4ed8;"></div></div>`;
+        }
+        document.getElementById('matrixContainer').innerHTML = html;
+    }
+
+    function remplirExempleSysteme() {
+        const n = parseInt(document.getElementById('sysSize').value, 10) || 3;
+        if (n === 3) {
+            genererMatriceSysteme({ A: [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], B: [8, -11, -3] });
+        } else {
+            const A = [], B = [];
+            for (let i = 0; i < n; i++) {
+                const row = []; let sum = 0;
+                for (let j = 0; j < n; j++) { const v = (i === j) ? (n + 2) : ((i + j) % 2 === 0 ? 1 : -1); row.push(v); sum += v * (j + 1); }
+                A.push(row); B.push(sum);
+            }
+            genererMatriceSysteme({ A, B });
+        }
+        resoudreSystemeN();
+    }
+
+    function viderMatriceSysteme() {
+        const n = parseInt(document.getElementById('sysSize').value, 10) || 3;
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) { const el = document.getElementById(`matA_${i}_${j}`); if (el) el.value = 0; }
+            const bEl = document.getElementById(`matB_${i}`); if (bEl) bEl.value = 0;
+        }
+        document.getElementById('sysResult').style.display = 'none';
+    }
+
+    function resoudreSystemeN() {
+        const n = parseInt(document.getElementById('sysSize').value, 10);
+        const resDiv = document.getElementById('sysResult');
+        resDiv.style.display = 'block';
+        const A = [], B = [];
+        for (let i = 0; i < n; i++) {
+            const row = [];
+            for (let j = 0; j < n; j++) {
+                const v = parseFloat(document.getElementById(`matA_${i}_${j}`).value);
+                if (isNaN(v)) { resDiv.className = "result-box error"; resDiv.innerHTML = "Coefficients invalides."; return; }
+                row.push(v);
+            }
+            const bv = parseFloat(document.getElementById(`matB_${i}`).value);
+            if (isNaN(bv)) { resDiv.className = "result-box error"; resDiv.innerHTML = "Second membre invalide."; return; }
+            A.push(row); B.push(bv);
+        }
+        try {
+            const det = math.det(A);
+            if (Math.abs(det) > 1e-10) {
+                const sol = math.lusolve(A, B);
+                const solTex = sol.map((v, i) => `x_{${i + 1}} = ${numToTex(v[0])}`).join(', \\quad ');
+                resDiv.className = "result-box";
+                resDiv.innerHTML = `<b>Système de Cramer (Solution unique)</b> — ${kRender(`\\det(A) = ${numToTex(det)}`)}`
+                    + kRender(solTex, true);
+            } else {
+                const M = A.map((r, i) => [...r, B[i]]);
+                let lead = 0;
+                for (let r = 0; r < n && lead < n; r++) {
+                    let i = r;
+                    while (Math.abs(M[i][lead]) < 1e-10) { i++; if (i === n) { i = r; lead++; if (lead === n) break; } }
+                    if (lead === n) break;
+                    [M[i], M[r]] = [M[r], M[i]];
+                    const div = M[r][lead];
+                    for (let j = 0; j <= n; j++) M[r][j] /= div;
+                    for (let k = 0; k < n; k++) if (k !== r) { const fac = M[k][lead]; for (let j = 0; j <= n; j++) M[k][j] -= fac * M[r][j]; }
+                    lead++;
+                }
+                const inconsistent = M.some(row => row.slice(0, n).every(v => Math.abs(v) < 1e-8) && Math.abs(row[n]) > 1e-8);
+                resDiv.className = inconsistent ? "result-box error" : "result-box warn";
+                resDiv.innerHTML = inconsistent
+                    ? `<b>Système incompatible (Aucune solution)</b> — ${kRender('\\det(A) = 0')}`
+                    : `<b>Système indéterminé (Infinité de solutions)</b> — ${kRender('\\det(A) = 0')}`;
+            }
+        } catch (err) { resDiv.className = "result-box error"; resDiv.innerHTML = "Erreur : " + err.message; }
+    }
+
+    let odeChart = null;
+    function resetZoomODE() { if (odeChart) odeChart.resetZoom(); }
+    function chargerPresetEDO(name) {
+        const presets = {
+            var: ['1 + x^2', '2*x', 'cos(x)', 'sin(x)', 0, 1, 0, -3, 8],
+            damped: ['1', '0.4', '4', 'cos(2*x)', 0, 1, 0, 0, 15],
+            airy: ['1', '0', '-x', '0', 0, 0.35503, -0.25882, -8, 4],
+            bessel: ['x^2', 'x', 'x^2 - 1', '0', 1, 0.44005, 0.32515, 0.2, 12]
+        };
+        const p = presets[name];
+        ['odeA', 'odeB', 'odeC', 'odeG', 'odeX0', 'odeY0', 'odeDy0', 'odeXMin', 'odeXMax'].forEach((id, i) => document.getElementById(id).value = p[i]);
+        resoudreEDO2();
+    }
+    function rk4Integrate(fAccel, x0, y0, v0, xTarget, steps) {
+        const pts = [], h = (xTarget - x0) / steps;
+        let x = x0, y = y0, v = v0, singular = false;
+        for (let i = 0; i < steps; i++) {
+            const k1y = v, k1v = fAccel(x, y, v); if (!isFinite(k1v)) { singular = true; break; }
+            const k2y = v + 0.5 * h * k1v, k2v = fAccel(x + 0.5 * h, y + 0.5 * h * k1y, v + 0.5 * h * k1v); if (!isFinite(k2v)) { singular = true; break; }
+            const k3y = v + 0.5 * h * k2v, k3v = fAccel(x + 0.5 * h, y + 0.5 * h * k2y, v + 0.5 * h * k2v); if (!isFinite(k3v)) { singular = true; break; }
+            const k4y = v + h * k3v, k4v = fAccel(x + h, y + h * k3y, v + h * k3v); if (!isFinite(k4v)) { singular = true; break; }
+            y += (h / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+            v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+            x += h;
+            if (!isFinite(y) || !isFinite(v) || Math.abs(y) > 1e7) { singular = true; break; }
+            pts.push({ x, y, v });
+        }
+        return { pts, singular };
+    }
+    function resoudreEDO2() {
+        const aStr = document.getElementById('odeA').value.trim(), bStr = document.getElementById('odeB').value.trim();
+        const cStr = document.getElementById('odeC').value.trim(), gStr = document.getElementById('odeG').value.trim();
+        const x0 = parseFloat(document.getElementById('odeX0').value), y0 = parseFloat(document.getElementById('odeY0').value), dy0 = parseFloat(document.getElementById('odeDy0').value);
+        const xMin = parseFloat(document.getElementById('odeXMin').value), xMax = parseFloat(document.getElementById('odeXMax').value);
+        const showDy = document.getElementById('odeShowDy').checked;
+        const resDiv = document.getElementById('odeResult');
+        resDiv.style.display = 'block';
+
+        if (isNaN(x0) || isNaN(y0) || isNaN(dy0) || isNaN(xMin) || isNaN(xMax) || xMin >= xMax || x0 < xMin || x0 > xMax) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Vérifiez que x₀ appartient à [X min, X max] avec X min < X max.";
+            return;
+        }
+        let fa, fb, fc, fg;
+        try {
+            const ca = math.compile(aStr), cb = math.compile(bStr), cc = math.compile(cStr), cg = math.compile(gStr);
+            fa = (x) => ca.evaluate({ x }); fb = (x) => cb.evaluate({ x }); fc = (x) => cc.evaluate({ x }); fg = (x) => cg.evaluate({ x });
+            if (Math.abs(fa(x0)) < 1e-10) throw new Error(`Singularité a(x₀) = 0 en x₀ = ${x0}.`);
+            fb(x0); fc(x0); fg(x0);
+        } catch (err) { resDiv.className = "result-box error"; resDiv.innerHTML = "Erreur : " + err.message; return; }
+
+        const fAccel = (x, y, v) => { const ax = fa(x); return (!isFinite(ax) || Math.abs(ax) < 1e-9) ? NaN : (fg(x) - fb(x) * v - fc(x) * y) / ax; };
+        const span = xMax - xMin, lSteps = Math.max(0, Math.round(600 * ((x0 - xMin) / span))), rSteps = Math.max(0, Math.round(600 * ((xMax - x0) / span)));
+        const lRes = lSteps > 0 ? rk4Integrate(fAccel, x0, y0, dy0, xMin, lSteps) : { pts: [], singular: false };
+        const rRes = rSteps > 0 ? rk4Integrate(fAccel, x0, y0, dy0, xMax, rSteps) : { pts: [], singular: false };
+        const allPts = [...lRes.pts.reverse(), { x: x0, y: y0, v: dy0 }, ...rRes.pts];
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML = `<b>Équation :</b> ${kRender(`\\left(${exprToTex(aStr)}\\right)y'' + \\left(${exprToTex(bStr)}\\right)y' + \\left(${exprToTex(cStr)}\\right)y = ${exprToTex(gStr)}`)}<br>`
+            + `<b>Conditions :</b> ${kRender(`y(${numToTex(x0)}) = ${numToTex(y0)}, \\; y'(${numToTex(x0)}) = ${numToTex(dy0)}`)}<br>`
+            + `<b>Extrémités (RK4) :</b> ${kRender(`y(${numToTex(allPts[0].x)}) \\approx ${numToTex(allPts[0].y)}`)} &nbsp;|&nbsp; ${kRender(`y(${numToTex(allPts[allPts.length - 1].x)}) \\approx ${numToTex(allPts[allPts.length - 1].y)}`)}`
+            + ((lRes.singular || rRes.singular) ? `<br><span style="color:#fde68a;">⚠ Singularité ou divergence rencontrée avant une borne.</span>` : '');
+
+        const datasets = [
+            { label: 'y(x)', data: allPts.map(p => ({ x: p.x, y: p.y })), borderColor: '#f8fafc', borderWidth: 2.5, pointRadius: 0, showLine: true },
+            { label: '(x₀, y₀)', data: [{ x: x0, y: y0 }], backgroundColor: '#facc15', pointRadius: 6, showLine: false }
+        ];
+        if (showDy) datasets.push({ label: "y'(x)", data: allPts.map(p => ({ x: p.x, y: p.v })), borderColor: '#60a5fa', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0, showLine: true });
+
+        const ctx = document.getElementById('odeChart').getContext('2d');
+        if (odeChart) odeChart.destroy();
+        odeChart = new Chart(ctx, {
+            type: 'scatter', data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#cbd5e1' } }, zoom: { pan: { enabled: true, mode: 'xy' }, zoom: { wheel: { enabled: true }, mode: 'xy' } } },
+                scales: {
+                    x: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } },
+                    y: { type: 'linear', ticks: { color: '#94a3b8' }, grid: { color: (c) => c.tick.value === 0 ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.06)' } }
+                }
+            }
+        });
+    }
+
+    // =========================================================================
+    // 7. ARITHMÉTIQUE AVANCÉE, DIVISEURS, CONGRUENCES & FACTORISATION POLYNÔME
+    // =========================================================================
+    function analyserEntier() {
+        const N = Math.floor(Math.abs(parseFloat(document.getElementById('arithN').value)));
+        const resDiv = document.getElementById('arithNResult');
+        resDiv.style.display = 'block';
+        if (isNaN(N) || N < 1 || N > 1e12) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez entrer un entier naturel entre 1 et 10¹².";
+            return;
+        }
+
+        // Factorisation en nombres premiers
+        let temp = N;
+        const factors = [];
+        for (let p = 2; p * p <= temp; p++) {
+            if (temp % p === 0) {
+                let exp = 0;
+                while (temp % p === 0) { temp /= p; exp++; }
+                factors.push({ p, exp });
+            }
+        }
+        if (temp > 1) factors.push({ p: temp, exp: 1 });
+
+        const isPrime = (N > 1 && factors.length === 1 && factors[0].exp === 1);
+        const decompTex = N === 1 ? '1' : factors.map(f => f.exp === 1 ? `${f.p}` : `${f.p}^{${f.exp}}`).join(' \\times ');
+
+        // Génération de tous les diviseurs à partir des facteurs premiers
+        let divs = [1];
+        for (const f of factors) {
+            const next = [];
+            let pPow = 1;
+            for (let e = 0; e <= f.exp; e++) {
+                for (const d of divs) next.push(d * pPow);
+                pPow *= f.p;
+            }
+            divs = next;
+        }
+        divs.sort((a, b) => a - b);
+        const sumDivs = divs.reduce((acc, v) => acc + v, 0);
+        const isPerfect = (N > 1 && sumDivs - N === N);
+
+        const shownDivs = divs.slice(0, 200);
+        const divChips = shownDivs.map(d => `<span class="chip">${d}</span>`).join('')
+            + (divs.length > 200 ? `<span class="chip">... (+${divs.length - 200} autres)</span>` : '');
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML =
+            `<b>Statut :</b> ${isPrime ? '<span style="color:#34d399;font-weight:700;">Nombre premier</span>' : (N === 1 ? 'Unité' : 'Nombre composé')}${isPerfect ? ' • <span style="color:#facc15;">Nombre parfait !</span>' : ''}<br>`
+            + `<b>Décomposition :</b> ${kRender(`${N} = ${decompTex}`)}<br>`
+            + `<b>Nombre de diviseurs :</b> ${kRender(`\\tau(${N}) = ${divs.length}`)} &nbsp;|&nbsp; <b>Somme des diviseurs :</b> ${kRender(`\\sigma(${N}) = ${sumDivs}`)}<br>`
+            + `<b>Liste des diviseurs :</b><div class="chip-list">${divChips}</div>`;
+    }
+
+    function extendedGcd(a, b) {
+        if (b === 0) return { g: Math.abs(a), u: a >= 0 ? 1 : -1, v: 0 };
+        const res = extendedGcd(b, a % b);
+        return { g: res.g, u: res.v, v: res.u - Math.trunc(a / b) * res.v };
+    }
+
+    function modPowBigInt(base, exp, mod) {
+        if (mod === 1n) return 0n;
+        let res = 1n;
+        base = ((base % mod) + mod) % mod;
+        while (exp > 0n) {
+            if (exp & 1n) res = (res * base) % mod;
+            exp >>= 1n;
+            base = (base * base) % mod;
+        }
+        return res;
+    }
+
+    function calculerEuclideEtMod() {
+        const a = Math.trunc(parseFloat(document.getElementById('euclA').value));
+        const b = Math.trunc(parseFloat(document.getElementById('euclB').value));
+        const k = Math.trunc(parseFloat(document.getElementById('modExpK').value));
+        const resDiv = document.getElementById('euclResult');
+        resDiv.style.display = 'block';
+        if (isNaN(a) || isNaN(b) || isNaN(k) || k < 0) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez saisir des entiers valides (et k ≥ 0).";
+            return;
+        }
+
+        const { g, u, v } = extendedGcd(a, b);
+        const lcm = g === 0 ? 0 : Math.abs(a * b) / g;
+        let invHtml = "";
+        if (b !== 0 && g === 1) {
+            const absB = Math.abs(b);
+            const inv = ((u % absB) + absB) % absB;
+            invHtml = `<br><b>Inverse modulaire :</b> ${kRender(`${a}^{-1} \\equiv ${inv} \\pmod{${absB}}`)}`;
+        }
+        let powHtml = "";
+        if (b !== 0) {
+            const absB = BigInt(Math.abs(b));
+            const r = modPowBigInt(BigInt(a), BigInt(k), absB);
+            powHtml = `<br><b>Exponentiation modulaire :</b> ${kRender(`${a}^{${k}} \\equiv ${r.toString()} \\pmod{${absB.toString()}}`)}`;
+        }
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML =
+            `<b>PGCD & PPCM :</b> ${kRender(`\\gcd(${a}, ${b}) = ${g}`)} &nbsp;|&nbsp; ${kRender(`\\operatorname{ppcm}(${a}, ${b}) = ${lcm}`)}<br>`
+            + `<b>Identité de Bézout :</b> ${kRender(`(${a}) \\cdot (${u}) + (${b}) \\cdot (${v}) = ${g}`)}`
+            + invHtml + powHtml;
+    }
+
+    // ---- DÉTERMINATEUR DE CONGRUENCE f(x) ≡ g(x) [mod n(x)] ----
+    function chargerPresetMod(a, b, n, xMin, xMax) {
+        document.getElementById('modA').value = a;
+        document.getElementById('modB').value = b;
+        document.getElementById('modN').value = n;
+        document.getElementById('modXMin').value = xMin;
+        document.getElementById('modXMax').value = xMax;
+        resoudreCongruence();
+    }
+
+    function resoudreCongruence() {
+        const aStr = document.getElementById('modA').value.trim();
+        const bStr = document.getElementById('modB').value.trim();
+        const nStr = document.getElementById('modN').value.trim();
+        const xMin = Math.trunc(parseFloat(document.getElementById('modXMin').value));
+        const xMax = Math.trunc(parseFloat(document.getElementById('modXMax').value));
+        const resDiv = document.getElementById('modResult');
+        resDiv.style.display = 'block';
+
+        if (!aStr || !bStr || !nStr || isNaN(xMin) || isNaN(xMax) || xMin > xMax) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Veuillez entrer des expressions valides et x min ≤ x max.";
+            return;
+        }
+        if (xMax - xMin > 10000) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "L'intervalle de recherche est trop grand (max 10 000 entiers).";
+            return;
+        }
+
+        let fa, fb, fn;
+        try {
+            const ca = math.compile(aStr), cb = math.compile(bStr), cn = math.compile(nStr);
+            fa = (x) => ca.evaluate({ x });
+            fb = (x) => cb.evaluate({ x });
+            fn = (x) => cn.evaluate({ x });
+            fa(0); fb(0); fn(1);
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur de syntaxe : " + err.message;
+            return;
+        }
+
+        const solutions = [];
+        for (let x = xMin; x <= xMax; x++) {
+            let va, vb, vn;
+            try { va = fa(x); vb = fb(x); vn = fn(x); } catch { continue; }
+            if (typeof va !== 'number' || typeof vb !== 'number' || typeof vn !== 'number') continue;
+            if (!isFinite(va) || !isFinite(vb) || !isFinite(vn)) continue;
+            if (Math.abs(va - Math.round(va)) > 1e-7 || Math.abs(vb - Math.round(vb)) > 1e-7 || Math.abs(vn - Math.round(vn)) > 1e-7) continue;
+            const ia = Math.round(va), ib = Math.round(vb), inMod = Math.round(vn);
+            if (inMod === 0) continue;
+            if ((ia - ib) % inMod === 0) {
+                solutions.push({ x, a: ia, b: ib, n: inMod });
+            }
+        }
+
+        // Si le module n(x) est une constante entière, on donne aussi les classes de congruence modulo |n|
+        let classHtml = "";
+        const nIsConst = !/[a-zA-Z]/.test(nStr);
+        if (nIsConst) {
+            const modVal = Math.abs(Math.round(fn(0)));
+            if (modVal > 0 && modVal <= 500) {
+                const classes = [];
+                for (let r = 0; r < modVal; r++) {
+                    try {
+                        const diff = fa(r) - fb(r);
+                        if (isFinite(diff) && Math.abs(diff - Math.round(diff)) < 1e-7 && Math.round(diff) % modVal === 0) {
+                            classes.push(r);
+                        }
+                    } catch {}
+                }
+                if (classes.length > 0) {
+                    classHtml = `<br><b>Classes de solutions dans ℤ :</b> ${classes.map(r => kRender(`x \\equiv ${r} \\pmod{${modVal}}`)).join(' &nbsp;ou&nbsp; ')}`;
+                }
+            }
+        }
+
+        resDiv.className = "result-box";
+        const eqTex = `${exprToTex(aStr)} \\equiv ${exprToTex(bStr)} \\pmod{${exprToTex(nStr)}}`;
+        if (solutions.length === 0) {
+            resDiv.innerHTML = `<b>Congruence :</b> ${kRender(eqTex)}<br>Aucune solution entière trouvée sur ${kRender(`[${xMin}, ${xMax}]`)}.${classHtml}`;
+        } else {
+            const chips = solutions.slice(0, 100).map(s => `<span class="chip">${kRender(`x = ${s.x}`)} <small style="color:#94a3b8;">(mod ${s.n})</small></span>`).join('')
+                + (solutions.length > 100 ? `<span class="chip">... (+${solutions.length - 100})</span>` : '');
+            resDiv.innerHTML = `<b>Congruence :</b> ${kRender(eqTex)}<br>`
+                + `<b>${solutions.length} solution(s) entière(s) sur ${kRender(`[${xMin}, ${xMax}]`)} :</b>`
+                + `<div class="chip-list">${chips}</div>`
+                + classHtml;
+        }
+    }
+
+    // ---- FACTORISATION DE POLYNÔME DANS ℝ[X] ET ℂ[X] ----
+    function chargerPresetPoly(p) {
+        document.getElementById('polyInput').value = p;
+        factoriserPolynome();
+    }
+
+    function polyEvalC(coeffs, z) {
+        // coeffs = [a_n, a_{n-1}, ..., a_0] (du plus haut degré au constant)
+        let res = math.complex(0, 0);
+        for (const c of coeffs) res = math.add(math.multiply(res, z), math.complex(c, 0));
+        return res;
+    }
+
+    function durandKerner(coeffs) {
+        // coeffs normalisé (a_n = 1), degré >= 1
+        const deg = coeffs.length - 1;
+        let roots = [];
+        for (let k = 0; k < deg; k++) {
+            const ang = (2 * Math.PI * k) / deg + 0.13;
+            roots.push(math.complex(1.3 * Math.cos(ang), 1.3 * Math.sin(ang)));
+        }
+        for (let iter = 0; iter < 300; iter++) {
+            let maxShift = 0;
+            for (let i = 0; i < deg; i++) {
+                let prod = math.complex(1, 0);
+                for (let j = 0; j < deg; j++) {
+                    if (i !== j) prod = math.multiply(prod, math.subtract(roots[i], roots[j]));
+                }
+                const fz = polyEvalC(coeffs, roots[i]);
+                const delta = math.divide(fz, prod);
+                roots[i] = math.subtract(roots[i], delta);
+                maxShift = Math.max(maxShift, math.abs(delta));
+            }
+            if (maxShift < 1e-12) break;
+        }
+        return roots;
+    }
+
+    function factoriserPolynome() {
+        const pStr = document.getElementById('polyInput').value.trim();
+        const resDiv = document.getElementById('polyResult');
+        resDiv.style.display = 'block';
+        if (!pStr) { resDiv.className = "result-box error"; resDiv.innerHTML = "Veuillez entrer un polynôme P(x)."; return; }
+
+        // Extraction des coefficients via dérivées successives en x = 0 (jusqu'au degré 10)
+        let coeffsAsc = [];
+        try {
+            const cP = math.compile(pStr);
+            let cur = math.parse(pStr);
+            let fact = 1;
+            for (let k = 0; k <= 10; k++) {
+                if (k > 0) { fact *= k; cur = math.derivative(cur, 'x'); }
+                const val = cur.compile().evaluate({ x: 0 });
+                if (typeof val !== 'number' || !isFinite(val)) throw new Error("L'expression ne semble pas être un polynôme.");
+                coeffsAsc.push(val / fact);
+            }
+            // Nettoyer les zéros de tête
+            while (coeffsAsc.length > 1 && Math.abs(coeffsAsc[coeffsAsc.length - 1]) < 1e-9) coeffsAsc.pop();
+            // Vérification que l'expression est bien un polynôme
+            for (const tx of [1.3, -2.1, 3.7]) {
+                let pv = 0, xp = 1;
+                for (const c of coeffsAsc) { pv += c * xp; xp *= tx; }
+                if (Math.abs(pv - cP.evaluate({ x: tx })) > 1e-4) {
+                    throw new Error("L'expression entrée n'est pas un polynôme (degré max 10).");
+                }
+            }
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur : " + err.message;
+            return;
+        }
+
+        const deg = coeffsAsc.length - 1;
+        if (deg === 0) {
+            resDiv.className = "result-box";
+            resDiv.innerHTML = `Polynôme constant : ${kRender(`P(x) = ${numToTex(coeffsAsc[0])}`)}`;
+            return;
+        }
+
+        // Coefficients du plus haut degré au constant
+        const coeffsDesc = [...coeffsAsc].reverse();
+        const lead = coeffsDesc[0];
+        const monic = coeffsDesc.map(c => c / lead);
+
+        // Extraction des racines par Durand-Kerner (ou formule directe si deg <= 2)
+        let roots = [];
+        if (deg === 1) {
+            roots = [math.complex(-monic[1], 0)];
+        } else if (deg === 2) {
+            const b = monic[1], c = monic[2], d = b * b - 4 * c;
+            if (d >= 0) {
+                roots = [math.complex((-b - Math.sqrt(d)) / 2, 0), math.complex((-b + Math.sqrt(d)) / 2, 0)];
+            } else {
+                roots = [math.complex(-b / 2, Math.sqrt(-d) / 2), math.complex(-b / 2, -Math.sqrt(-d) / 2)];
+            }
+        } else {
+            roots = durandKerner(monic);
+        }
+
+        // Nettoyage des parties imaginaires quasi-nulles
+        roots = roots.map(r => (Math.abs(r.im) < 1e-5 ? math.complex(r.re, 0) : r));
+
+        // Séparation racines réelles et paires conjuguées
+        const realRoots = roots.filter(r => Math.abs(r.im) < 1e-5).map(r => r.re).sort((a, b) => a - b);
+        const cplxRoots = roots.filter(r => Math.abs(r.im) >= 1e-5);
+
+        // Groupement par multiplicité pour les racines réelles
+        const realGroups = [];
+        for (const r of realRoots) {
+            const found = realGroups.find(g => Math.abs(g.val - r) < 1e-4);
+            if (found) found.mult++;
+            else realGroups.push({ val: r, mult: 1 });
+        }
+
+        // Paires conjuguées pour la factorisation dans R[X]
+        const usedC = new Array(cplxRoots.length).fill(false);
+        const quadFactors = [];
+        const cplxGroups = [];
+        for (let i = 0; i < cplxRoots.length; i++) {
+            const r = cplxRoots[i];
+            const foundC = cplxGroups.find(g => Math.abs(g.re - r.re) < 1e-4 && Math.abs(g.im - r.im) < 1e-4);
+            if (foundC) foundC.mult++; else cplxGroups.push({ re: r.re, im: r.im, mult: 1 });
+
+            if (usedC[i]) continue;
+            usedC[i] = true;
+            // Chercher le conjugué
+            let conjIdx = -1;
+            for (let j = i + 1; j < cplxRoots.length; j++) {
+                if (!usedC[j] && Math.abs(cplxRoots[j].re - r.re) < 1e-4 && Math.abs(cplxRoots[j].im + r.im) < 1e-4) {
+                    conjIdx = j; break;
+                }
+            }
+            if (conjIdx !== -1) {
+                usedC[conjIdx] = true;
+                const p = -2 * r.re;
+                const q = r.re * r.re + r.im * r.im;
+                const foundQ = quadFactors.find(qf => Math.abs(qf.p - p) < 1e-4 && Math.abs(qf.q - q) < 1e-4);
+                if (foundQ) foundQ.mult++; else quadFactors.push({ p, q, mult: 1 });
+            }
+        }
+
+        function linearFactorTex(val, mult) {
+            let inner = 'x';
+            if (Math.abs(val) > 1e-7) {
+                inner = val > 0 ? `(x - ${numToTex(val)})` : `(x + ${numToTex(-val)})`;
+            }
+            return mult > 1 ? `${inner}^{${mult}}` : inner;
+        }
+
+        function quadFactorTex(p, q, mult) {
+            let s = 'x^2';
+            if (Math.abs(p) > 1e-7) s += (p > 0 ? ` + ${Math.abs(p - 1) < 1e-6 ? '' : numToTex(p)}x` : ` - ${Math.abs(-p - 1) < 1e-6 ? '' : numToTex(-p)}x`);
+            if (Math.abs(q) > 1e-7) s += (q > 0 ? ` + ${numToTex(q)}` : ` - ${numToTex(-q)}`);
+            const base = `(${s})`;
+            return mult > 1 ? `${base}^{${mult}}` : base;
+        }
+
+        const leadTex = Math.abs(lead - 1) < 1e-7 ? '' : (Math.abs(lead + 1) < 1e-7 ? '-' : `${numToTex(lead)}`);
+        const factRTex = leadTex
+            + realGroups.map(g => linearFactorTex(g.val, g.mult)).join('')
+            + quadFactors.map(q => quadFactorTex(q.p, q.q, q.mult)).join('');
+
+        const factCTex = leadTex
+            + realGroups.map(g => linearFactorTex(g.val, g.mult)).join('')
+            + cplxGroups.map(g => {
+                const zTex = complexToTex(g.re, g.im);
+                const inner = `\\left(x - \\left(${zTex}\\right)\\right)`;
+                return g.mult > 1 ? `${inner}^{${g.mult}}` : inner;
+            }).join('');
+
+        const rootsListTex = [
+            ...realGroups.map(g => `${numToTex(g.val)}${g.mult > 1 ? `\\;(\\text{mult. }${g.mult})` : ''}`),
+            ...cplxGroups.map(g => `${complexToTex(g.re, g.im)}${g.mult > 1 ? `\\;(\\text{mult. }${g.mult})` : ''}`)
+        ].join(' , \\quad ');
+
+        resDiv.className = "result-box";
+        resDiv.innerHTML =
+            `<b>Polynôme :</b> ${kRender(`P(x) = ${exprToTex(pStr)}`)}<br>`
+            + `<b>Racines dans ℂ :</b> ${kRender(rootsListTex)}<br>`
+            + `<b>Factorisation dans ℝ[X] :</b> ${kRender(`P(x) = ${factRTex}`, true)}`
+            + `<b>Factorisation dans ℂ[X] :</b> ${kRender(`P(x) = ${factCTex}`, true)}`;
+    }
+
+    // ---- DÉRIVATION SYMBOLIQUE & TANGENTE (RENDU KaTeX) ----
+    function calculerOutils() {
+        const expr = document.getElementById('toolFunc').value;
+        const x0Val = document.getElementById('evalX').value;
+        const resDiv = document.getElementById('toolResult');
+        resDiv.style.display = 'block';
+        try {
+            const derivNode = math.simplify(math.derivative(expr, 'x'));
+            const d2Node = math.simplify(math.derivative(derivNode, 'x'));
+            let html = `<b>Dérivée première :</b> ${kRender(`f'(x) = ${derivNode.toTex()}`)}<br>`
+                     + `<b>Dérivée seconde :</b> ${kRender(`f''(x) = ${d2Node.toTex()}`)}`;
+            if (x0Val !== "") {
+                const x0 = parseFloat(x0Val);
+                const fVal = math.evaluate(expr, { x: x0 });
+                const dfVal = math.evaluate(derivNode.toString(), { x: x0 });
+                const bTang = fVal - dfVal * x0;
+                const tangTex = `y = ${numToTex(dfVal)}x ${bTang >= 0 ? '+' : '-'} ${numToTex(Math.abs(bTang))}`;
+                html += `<br><b>En ${kRender(`x_0 = ${numToTex(x0)}`)} :</b> ${kRender(`f(${numToTex(x0)}) = ${numToTex(fVal)}`)} , ${kRender(`f'(${numToTex(x0)}) = ${numToTex(dfVal)}`)}<br>`
+                      + `<b>Tangente :</b> ${kRender(tangTex)}`;
+            }
+            resDiv.className = "result-box";
+            resDiv.innerHTML = html;
+        } catch (err) {
+            resDiv.className = "result-box error";
+            resDiv.innerHTML = "Erreur : " + err.message;
+        }
+    }
+
+    // =========================================================================
+    // 8. BAC INFO — LISTE DES PDF (TRIMESTRE 01)
+    // =========================================================================
+    const mesPDFs = [
+        { title: "Série 00 : Mini Problème — Continuité", desc: "Exercice complet (90-120 min) • Étude de fonction, continuité, TVI et encadrement", file: "pdfs/serie00.pdf" },
+        { title: "Série 01 : Continuité + Suite (3 + 1)", desc: "4 exercices (90-120 min) • Continuité, branches infinies, variations et suite récurrente", file: "pdfs/serie01.pdf" },
+        { title: "Série 02 : Limites + Suite (2 + 2)", desc: "4 exercices (90-120 min) • Calculs de limites, suites récurrentes et sommes", file: "pdfs/serie02.pdf" },
+        { title: "Série 03 : Nombres Complexes (3)", desc: "3 exercices (150-180 min) • Équations dans ℂ, géométrie, ensembles de points et transformations", file: "pdfs/serie03.pdf" },
+        { title: "Série 04 : Étude de fonction II (4)", desc: "4 exercices (150-180 min) • Asymptotes, dérivabilité, fonctions trigonométriques et suite associée", file: "pdfs/serie04.pdf" },
+        { title: "Série 05 : Problème de synthèse — Trimestre 01", desc: "Problème complet (90-120 min) • Complexes, étude de fonction et suite numérique", file: "pdfs/serie05.pdf" }
+    ];
+
+    function afficherPDFs() {
+        const container = document.getElementById('pdfList');
+        if (!container) return;
+        const openLbl = currentLang === 'fr' ? 'Ouvrir' : 'Open';
+        const dlLbl = currentLang === 'fr' ? 'Télécharger' : 'Download';
+        container.innerHTML = mesPDFs.map(pdf => `
+            <div class="pdf-item">
+                <div><h3>📄 ${pdf.title}</h3><p>${pdf.desc}</p></div>
+                <div class="pdf-actions">
+                    <a href="${pdf.file}" target="_blank" class="pdf-btn-open">${openLbl}</a>
+                    <a href="${pdf.file}" download class="pdf-btn-dl">${dlLbl}</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.onload = function() {
+        try {
+            const odeBanner = document.getElementById('odeBannerTex');
+            if (odeBanner) odeBanner.innerHTML = kRender("a(x)\\,y'' + b(x)\\,y' + c(x)\\,y = g(x)");
+            calculerEtTracer();
+            genererMatriceSysteme({ A: [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]], B: [8, -11, -3] });
+            afficherPDFs();
+        } catch (e) { console.error(e); }
+    };
+</script>
+
+</body>
+</html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print(f"index.html généré avec succès ({len(html_code)} caractères, {html_code.count(chr(10))} lignes).")
